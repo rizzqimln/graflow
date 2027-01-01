@@ -216,3 +216,12 @@ create policy "tasks_reminders_delete_own"
   on public.tasks_reminders for delete
   to authenticated
   using (auth.uid() = user_id);
+
+-- -----------------------------------------------------------------------------
+-- Role Grants (RLS policies above enforce row-level ownership)
+-- -----------------------------------------------------------------------------
+grant usage on schema public to anon, authenticated;
+grant select on public.courses to anon, authenticated;
+grant select, insert, update on public.users to authenticated;
+grant select, insert, update, delete on public.doing_courses to authenticated;
+grant select, insert, update, delete on public.tasks_reminders to authenticated;
