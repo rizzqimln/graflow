@@ -270,6 +270,11 @@ const en = {
     emptyNoCoursesTitle: 'No courses available yet',
     emptyNoCoursesDescription:
       'Run supabase/schema.sql and supabase/seed.sql in your Supabase project to load the free English modules.',
+    emptySectionTitle: 'No {section} modules loaded yet',
+    emptySectionDescription:
+      '{section} modules are not in the connected database yet. Run supabase/schema.sql and supabase/seed.sql in Supabase to load all {total} modules, or browse the {loaded} loaded modules.',
+    missingSectionsNotice:
+      'Only {loaded} modules are loaded right now. Missing sections: {sections}. Run supabase/schema.sql and supabase/seed.sql in Supabase to load the full {total}-module curriculum.',
     emptyFilterTitle: 'No courses match these filters',
     emptyFilterDescription:
       'Reset the section and level filters to view all free English modules.',
@@ -621,6 +626,11 @@ const id: Copy = {
     emptyNoCoursesTitle: 'Belum ada pelajaran tersedia',
     emptyNoCoursesDescription:
       'Jalankan supabase/schema.sql dan supabase/seed.sql di proyek Supabase untuk memuat modul bahasa Inggris gratis.',
+    emptySectionTitle: 'Belum ada modul {section} yang dimuat',
+    emptySectionDescription:
+      'Modul {section} belum ada di database yang terhubung. Jalankan supabase/schema.sql dan supabase/seed.sql di Supabase untuk memuat semua {total} modul, atau lihat {loaded} modul yang sudah tersedia.',
+    missingSectionsNotice:
+      'Saat ini hanya {loaded} modul yang dimuat. Bagian yang belum ada: {sections}. Jalankan supabase/schema.sql dan supabase/seed.sql di Supabase untuk memuat kurikulum lengkap {total} modul.',
     emptyFilterTitle: 'Tidak ada pelajaran yang cocok',
     emptyFilterDescription:
       'Reset filter bagian dan level untuk melihat semua modul bahasa Inggris gratis.',

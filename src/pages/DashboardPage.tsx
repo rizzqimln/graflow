@@ -13,7 +13,7 @@ import { RankBadge } from '../components/ui/RankBadge';
 import { SectionHeading } from '../components/ui/SectionHeading';
 import { SegmentedControl } from '../components/ui/SegmentedControl';
 import { Skeleton } from '../components/ui/Skeleton';
-import { SECTION_ORDER } from '../lib/curriculumCatalog';
+import { SECTION_ORDER, TOTAL_MODULES } from '../lib/curriculumCatalog';
 import { formatCopy, localizeProfileLabel, useLanguage } from '../lib/i18n';
 import type {
   Course,
@@ -85,6 +85,17 @@ export function DashboardPage({
     }
     return counts;
   }, [courses]);
+
+  const missingSections = useMemo(
+    () =>
+      courses.length > 0
+        ? SECTION_ORDER.filter((section) => sectionCounts[section] === 0)
+        : [],
+    [courses.length, sectionCounts]
+  );
+
+  const isSelectedSectionEmpty =
+    courses.length > 0 && selectedSection !== 'all' && sectionCounts[selectedSection] === 0;
 
   const nextUp = useMemo<{ course: Course; status: CourseStatus } | null>(() => {
     if (courses.length === 0) return null;
@@ -424,6 +435,26 @@ export function DashboardPage({
           </div>
         )}
 
+        {!isLoading && missingSections.length > 0 ? (
+          <InlineAlert
+            tone="info"
+            className="flex flex-col items-start justify-between gap-3 sm:flex-row sm:items-center"
+          >
+            <p className="min-w-0">
+              {formatCopy(copy.dashboard.missingSectionsNotice, {
+                loaded: courses.length,
+                total: TOTAL_MODULES,
+                sections: missingSections.map((section) => copy.sections[section]).join(', '),
+              })}
+            </p>
+            {onRetry ? (
+              <Button variant="default" onClick={onRetry} className="shrink-0">
+                {copy.dashboard.reloadCourses}
+              </Button>
+            ) : null}
+          </InlineAlert>
+        ) : null}
+
         <div className="flex min-w-0 flex-col gap-4">
           {isLoading ? (
               <GlassCard
@@ -452,12 +483,22 @@ export function DashboardPage({
                 title={
                   courses.length === 0
                     ? copy.dashboard.emptyNoCoursesTitle
-                    : copy.dashboard.emptyFilterTitle
+                    : isSelectedSectionEmpty
+                      ? formatCopy(copy.dashboard.emptySectionTitle, {
+                          section: copy.sections[selectedSection as CourseSection],
+                        })
+                      : copy.dashboard.emptyFilterTitle
                 }
                 description={
                   courses.length === 0
                     ? copy.dashboard.emptyNoCoursesDescription
-                    : copy.dashboard.emptyFilterDescription
+                    : isSelectedSectionEmpty
+                      ? formatCopy(copy.dashboard.emptySectionDescription, {
+                          section: copy.sections[selectedSection as CourseSection],
+                          loaded: courses.length,
+                          total: TOTAL_MODULES,
+                        })
+                      : copy.dashboard.emptyFilterDescription
                 }
                 ctaLabel={
                   courses.length === 0 && onRetry
