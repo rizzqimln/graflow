@@ -123,7 +123,10 @@ export function getCompletedTaskIdsForQuiz(
     .filter((task) => {
       if (task.is_completed) return false;
       const normalizedTitle = task.title.toLowerCase();
-      if (normalizedTitle.includes('complete 1 grammar lesson')) {
+      if (
+        normalizedTitle.includes('complete 1 grammar lesson') ||
+        normalizedTitle.includes('complete 1 english lesson')
+      ) {
         return true;
       }
       if (normalizedTitle.includes('80%+') && safeScore >= 80) {

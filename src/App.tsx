@@ -1,8 +1,13 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { Session } from '@supabase/supabase-js';
 import { AppShell } from './components/layout/AppShell';
+import { InlineAlert } from './components/ui/InlineAlert';
 import { Skeleton, SkeletonCard } from './components/ui/Skeleton';
+import { localizeCourse } from './lib/courseTranslations';
+import { useLanguage } from './lib/i18n';
 import { calculateProficiency, getCompletedTaskIdsForQuiz } from './lib/proficiency';
+import { parseRoute, routeToPath, type ParsedRoute } from './lib/router';
+import { SITE_URL } from './lib/site';
 import { isSupabaseConfigured, supabase, supabaseConfigError } from './lib/supabase';
 import { type AuthMode, AuthPage } from './pages/AuthPage';
 import { DashboardPage } from './pages/DashboardPage';
@@ -21,9 +26,31 @@ import {
 } from './services/supabaseData';
 import type { AppRoute, Course, DailyTask, DoingCourse, UserProfile } from './types/curriculum';
 
+
+function getMeta(attribute: 'name' | 'property', key: string): HTMLMetaElement {
+  let element = document.querySelector<HTMLMetaElement>(`meta[${attribute}="${key}"]`);
+  if (!element) {
+    element = document.createElement('meta');
+    element.setAttribute(attribute, key);
+    document.head.appendChild(element);
+  }
+  return element;
+}
+
+function getScrollBehavior(): ScrollBehavior {
+  return window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+}
+
 export function App() {
-  const [route, setRoute] = useState<AppRoute>('landing');
-  const [authMode, setAuthMode] = useState<AuthMode>('signup');
+  const { copy, language } = useLanguage();
+  const copyRef = useRef(copy);
+  copyRef.current = copy;
+  const initialRoute = useMemo(
+    () => parseRoute(window.location.pathname, window.location.search),
+    []
+  );
+  const [routeState, setRouteState] = useState<ParsedRoute>(initialRoute);
+  const [authMode, setAuthMode] = useState<AuthMode>(initialRoute.authMode ?? 'signup');
   const [session, setSession] = useState<Session | null>(null);
   const [isCheckingAuth, setIsCheckingAuth] = useState(true);
   const [isLoadingData, setIsLoadingData] = useState(false);
@@ -31,7 +58,6 @@ export function App() {
 
   const [user, setUser] = useState<UserProfile | null>(null);
   const [courses, setCourses] = useState<Course[]>([]);
-  const [activeCourseId, setActiveCourseId] = useState<string | null>(null);
   const [progressByCourseId, setProgressByCourseId] = useState<Record<string, DoingCourse>>({});
   const [tasks, setTasks] = useState<DailyTask[]>([]);
   const [reminderEnabled, setReminderEnabled] = useState(false);
@@ -39,6 +65,78 @@ export function App() {
   const loadedUserIdRef = useRef<string | null>(null);
   const progressRef = useRef<Record<string, DoingCourse>>({});
   const tasksRef = useRef<DailyTask[]>([]);
+
+  const route = routeState.route;
+  const activeCourseId = routeState.courseId;
+
+  const localizedCourses = useMemo(
+    () => courses.map((course) => localizeCourse(course, language)),
+    [courses, language]
+  );
+
+  const routeMeta = useMemo<
+    Record<AppRoute, { title: string; description: string; robots: string }>
+  >(
+    () => ({
+      landing: {
+        title: copy.meta.landingTitle,
+        description: copy.meta.landingDescription,
+        robots: 'index,follow',
+      },
+      auth: {
+        title: copy.meta.authTitle,
+        description: copy.meta.authDescription,
+        robots: 'noindex,nofollow',
+      },
+      dashboard: {
+        title: copy.meta.dashboardTitle,
+        description: copy.meta.dashboardDescription,
+        robots: 'noindex,nofollow',
+      },
+      lesson: {
+        title: `${copy.meta.lessonTitle}`,
+        description: copy.meta.lessonDescription,
+        robots: 'noindex,nofollow',
+      },
+    }),
+    [copy]
+  );
+
+  const navigate = useCallback((path: string, options?: { replace?: boolean }) => {
+    const url = new URL(path, window.location.origin);
+    const nextUrl = url.pathname + url.search + url.hash;
+    if (options?.replace) {
+      window.history.replaceState({}, '', nextUrl);
+    } else if (nextUrl !== window.location.pathname + window.location.search + window.location.hash) {
+      window.history.pushState({}, '', nextUrl);
+    }
+    setRouteState(parseRoute(url.pathname, url.search));
+  }, []);
+
+  useEffect(() => {
+    const onPopState = () => {
+      const next = parseRoute(window.location.pathname, window.location.search);
+      setRouteState(next);
+      if (next.authMode) {
+        setAuthMode(next.authMode);
+      }
+    };
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, []);
+
+  useEffect(() => {
+    const hash = window.location.hash.slice(1);
+    if (hash) {
+      const timeout = window.setTimeout(() => {
+        document
+          .getElementById(decodeURIComponent(hash))
+          ?.scrollIntoView({ behavior: getScrollBehavior() });
+      }, 60);
+      return () => window.clearTimeout(timeout);
+    }
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }, [routeState.route, routeState.courseId]);
 
   useEffect(() => {
     progressRef.current = progressByCourseId;
@@ -54,14 +152,36 @@ export function App() {
   );
 
   const activeCourse = useMemo(
-    () => courses.find((course) => course.id === activeCourseId) ?? null,
-    [courses, activeCourseId]
+    () => localizedCourses.find((course) => course.id === activeCourseId) ?? null,
+    [localizedCourses, activeCourseId]
   );
 
   const activeCourseIndex = useMemo(
     () => courses.findIndex((course) => course.id === activeCourseId),
     [courses, activeCourseId]
   );
+
+  useEffect(() => {
+    const meta = routeMeta[route];
+    const pageTitle =
+      route === 'lesson' && activeCourse ? `${activeCourse.title} | Graflow` : meta.title;
+    const canonicalPath = routeToPath(route, routeState.courseId);
+    const pageUrl = `${SITE_URL}${canonicalPath}`;
+
+    document.title = pageTitle;
+    getMeta('name', 'description').content = meta.description;
+    getMeta('name', 'robots').content = meta.robots;
+    getMeta('property', 'og:title').content = pageTitle;
+    getMeta('property', 'og:description').content = meta.description;
+    getMeta('property', 'og:url').content = pageUrl;
+    getMeta('name', 'twitter:title').content = pageTitle;
+    getMeta('name', 'twitter:description').content = meta.description;
+
+    const canonical = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
+    if (canonical) {
+      canonical.href = pageUrl;
+    }
+  }, [route, routeState.courseId, activeCourse, routeMeta]);
 
   const loadWorkspaceData = useCallback(async (activeSession: Session, force = false) => {
     const userId = activeSession.user.id;
@@ -92,9 +212,7 @@ export function App() {
       setReminderTime(profileData.reminder_time);
     } catch (err) {
       loadedUserIdRef.current = null;
-      setDataError(
-        err instanceof Error ? err.message : 'Could not load your learning data from Supabase.'
-      );
+      setDataError(err instanceof Error ? err.message : copyRef.current.app.genericLoadError);
     } finally {
       setIsLoadingData(false);
     }
@@ -108,23 +226,39 @@ export function App() {
 
     let isMounted = true;
 
-    const { data: listener } = supabase.auth.onAuthStateChange((_event, nextSession) => {
+    const { data: listener } = supabase.auth.onAuthStateChange((event, nextSession) => {
       if (!isMounted) return;
       setSession(nextSession);
       setIsCheckingAuth(false);
 
+      const current = parseRoute(window.location.pathname, window.location.search);
       if (nextSession) {
-        setRoute((prev) => (prev === 'auth' || prev === 'landing' ? 'dashboard' : prev));
         void loadWorkspaceData(nextSession);
+        if (event === 'PASSWORD_RECOVERY') {
+          setAuthMode('reset');
+          window.history.replaceState({}, '', '/auth?mode=reset');
+          setRouteState(parseRoute('/auth', '?mode=reset'));
+          return;
+        }
+        if (
+          (current.route === 'auth' && current.authMode !== 'reset') ||
+          current.route === 'landing'
+        ) {
+          window.history.replaceState({}, '', '/dashboard');
+          setRouteState(parseRoute('/dashboard'));
+        }
       } else {
         loadedUserIdRef.current = null;
         setUser(null);
         setCourses([]);
         setProgressByCourseId({});
         setTasks([]);
-        setActiveCourseId(null);
         setDataError(null);
-        setRoute((prev) => (prev === 'dashboard' || prev === 'lesson' ? 'auth' : prev));
+        if (current.route === 'dashboard' || current.route === 'lesson') {
+          setAuthMode('login');
+          window.history.replaceState({}, '', '/auth?mode=login');
+          setRouteState(parseRoute('/auth', '?mode=login'));
+        }
       }
     });
 
@@ -134,21 +268,32 @@ export function App() {
     };
   }, [loadWorkspaceData]);
 
-  // Guard protected routes (Main Menu Dashboard & Lesson views)
   useEffect(() => {
-    if (!isCheckingAuth && !session && (route === 'dashboard' || route === 'lesson')) {
+    if (isCheckingAuth) return;
+
+    if (!session && (route === 'dashboard' || route === 'lesson')) {
       setAuthMode('login');
-      setRoute('auth');
+      navigate('/auth?mode=login', { replace: true });
+      return;
     }
-  }, [isCheckingAuth, session, route]);
+
+    if (session && route === 'auth' && routeState.authMode !== 'reset') {
+      navigate('/dashboard', { replace: true });
+      return;
+    }
+
+    if (session && route === 'lesson' && !isLoadingData && !activeCourse) {
+      navigate('/dashboard', { replace: true });
+    }
+  }, [isCheckingAuth, session, route, routeState.authMode, isLoadingData, activeCourse, navigate]);
 
   const openAuth = (mode: AuthMode) => {
     setAuthMode(mode);
-    setRoute('auth');
+    navigate(`/auth?mode=${mode}`);
   };
 
   const handleAuthSuccess = () => {
-    setRoute('dashboard');
+    navigate('/dashboard');
   };
 
   const handleLogout = async () => {
@@ -161,7 +306,7 @@ export function App() {
         }
       }
     } catch (err) {
-      setDataError(err instanceof Error ? err.message : 'Unable to sign out right now.');
+      setDataError(err instanceof Error ? err.message : copy.app.signOutError);
       return;
     }
 
@@ -170,14 +315,12 @@ export function App() {
     setCourses([]);
     setProgressByCourseId({});
     setTasks([]);
-    setActiveCourseId(null);
     setDataError(null);
-    setRoute('landing');
+    navigate('/');
   };
 
   const handleOpenCourse = (courseId: string) => {
     const existing = progressByCourseId[courseId];
-    setActiveCourseId(courseId);
 
     if (!existing) {
       setProgressByCourseId((prev) => ({
@@ -192,17 +335,17 @@ export function App() {
 
       if (session) {
         void markCourseInProgress(session.user.id, courseId, existing).catch((err) => {
-          setDataError(err instanceof Error ? err.message : 'Failed to save course start.');
+          setDataError(err instanceof Error ? err.message : copy.app.saveStartError);
         });
       }
     }
 
-    setRoute('lesson');
+    navigate(routeToPath('lesson', courseId));
   };
 
   const handleQuizComplete = async (courseId: string, score: number) => {
     if (!session) {
-      throw new Error('You must be signed in to save your quiz score.');
+      throw new Error(copy.app.signInRequired);
     }
 
     const result = await saveQuizResultAndRecalculateRank({
@@ -241,8 +384,8 @@ export function App() {
       } catch (err) {
         setDataError(
           err instanceof Error
-            ? `Quiz saved, but daily task update failed: ${err.message}`
-            : 'Quiz saved, but daily task progress could not be updated.'
+            ? `${copy.app.taskUpdateFailed} (${err.message})`
+            : copy.app.taskUpdateFailed
         );
       }
     }
@@ -273,7 +416,7 @@ export function App() {
             task.id === taskId ? { ...task, is_completed: target.is_completed } : task
           )
         );
-        setDataError(err instanceof Error ? err.message : 'Failed to update task.');
+        setDataError(err instanceof Error ? err.message : copy.app.taskToggleError);
       });
     }
   };
@@ -286,7 +429,7 @@ export function App() {
     if (session) {
       void updateReminderSettings(session.user.id, nextEnabled, reminderTime).catch((err) => {
         setReminderEnabled(previousEnabled);
-        setDataError(err instanceof Error ? err.message : 'Failed to update reminder setting.');
+        setDataError(err instanceof Error ? err.message : copy.app.reminderError);
       });
     }
   };
@@ -298,7 +441,7 @@ export function App() {
     if (session) {
       void updateReminderSettings(session.user.id, reminderEnabled, time).catch((err) => {
         setReminderTime(previousTime);
-        setDataError(err instanceof Error ? err.message : 'Failed to update reminder time.');
+        setDataError(err instanceof Error ? err.message : copy.app.reminderTimeError);
       });
     }
   };
@@ -308,7 +451,7 @@ export function App() {
     if (nextCourse) {
       handleOpenCourse(nextCourse.id);
     } else {
-      setRoute('dashboard');
+      navigate('/dashboard');
     }
   };
 
@@ -317,14 +460,36 @@ export function App() {
       openAuth('signup');
       return;
     }
-    if (!session) {
-      setRoute('landing');
+    if (navId === 'login') {
+      openAuth('login');
       return;
     }
-    setRoute('dashboard');
+
+    if (!session) {
+      if (navId === 'top') {
+        navigate('/');
+        window.scrollTo({ top: 0, behavior: getScrollBehavior() });
+        return;
+      }
+      if (navId === 'why' || navId === 'sections' || navId === 'curriculum' || navId === 'scoring') {
+        navigate('/');
+        window.setTimeout(() => {
+          document.getElementById(navId)?.scrollIntoView({ behavior: getScrollBehavior() });
+        }, 60);
+      }
+      return;
+    }
+
+    if (navId === 'dashboard' || navId === 'top') {
+      navigate('/dashboard');
+      return;
+    }
     if (navId === 'catalog') {
+      navigate('/dashboard');
       window.setTimeout(() => {
-        document.getElementById('course-catalog')?.scrollIntoView({ behavior: 'smooth' });
+        document.getElementById('course-catalog')?.scrollIntoView({
+          behavior: getScrollBehavior(),
+        });
       }, 60);
     }
   };
@@ -347,32 +512,33 @@ export function App() {
       navItems={
         session
           ? [
-              { id: 'dashboard', label: 'Dashboard' },
-              { id: 'catalog', label: 'Courses' },
+              { id: 'dashboard', label: copy.nav.dashboard, href: '/dashboard' },
+              { id: 'catalog', label: copy.nav.courses, href: '/dashboard#course-catalog' },
             ]
-          : []
+          : [
+              { id: 'why', label: copy.nav.why, href: '/#why' },
+              { id: 'sections', label: copy.nav.sections, href: '/#sections' },
+              { id: 'curriculum', label: copy.nav.curriculum, href: '/#curriculum' },
+              { id: 'scoring', label: copy.nav.scoring, href: '/#scoring' },
+            ]
       }
     >
       {!isSupabaseConfigured || !supabase ? (
-        <div
-          role="alert"
-          className="rounded-[8px] border border-[#F59E0B]/45 bg-[#F59E0B]/12 px-[16px] py-[12px] text-[13px] leading-[1.45] text-[#FDE68A]"
-        >
-          <span className="font-semibold text-[#F4F4F6]">Setup required: </span>
-          {supabaseConfigError ??
-            'Supabase environment variables are missing. Add VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY to .env and restart npm run dev.'}
-        </div>
+        <InlineAlert tone="warning">
+          <span className="font-semibold text-text-primary">{copy.app.setupRequired}</span>
+          {supabaseConfigError ?? copy.app.setupMissing}
+        </InlineAlert>
       ) : null}
 
       {isCheckingAuth ? (
-        <div role="status" aria-label="Loading session" className="flex flex-col gap-[24px]">
-          <Skeleton className="h-[36px] w-[260px]" />
-          <div className="grid grid-cols-1 gap-[18px] md:grid-cols-2 lg:grid-cols-3">
+        <div role="status" aria-label={copy.app.loadingSession} className="flex flex-col gap-6">
+          <Skeleton className="h-9 w-[260px]" />
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
             <SkeletonCard />
             <SkeletonCard />
             <SkeletonCard />
           </div>
-          <span className="sr-only">Checking session...</span>
+          <span className="sr-only">{copy.app.checkingSession}</span>
         </div>
       ) : null}
 
@@ -383,15 +549,16 @@ export function App() {
       {!isCheckingAuth && route === 'auth' ? (
         <AuthPage
           initialMode={authMode}
+          hasSession={Boolean(session)}
           onSuccess={handleAuthSuccess}
-          onBack={() => setRoute('landing')}
+          onBack={() => navigate('/')}
         />
       ) : null}
 
       {!isCheckingAuth && route === 'dashboard' && session ? (
         <DashboardPage
           userName={displayName}
-          courses={courses}
+          courses={localizedCourses}
           progressByCourseId={progressByCourseId}
           proficiency={proficiency}
           tasks={tasks}
@@ -415,10 +582,20 @@ export function App() {
           hasNextCourse={activeCourseIndex >= 0 && activeCourseIndex + 1 < courses.length}
           errorMessage={dataError}
           onDismissError={() => setDataError(null)}
-          onBackToDashboard={() => setRoute('dashboard')}
+          onBackToDashboard={() => navigate('/dashboard')}
           onQuizComplete={handleQuizComplete}
           onNextCourse={handleNextCourse}
         />
+      ) : null}
+
+      {!isCheckingAuth && route === 'lesson' && session && !activeCourse && isLoadingData ? (
+        <div role="status" aria-label={copy.app.loadingLesson} className="mx-auto flex w-full max-w-[820px] flex-col gap-4">
+          <Skeleton className="h-8 w-2/3" />
+          <Skeleton className="h-4 w-full" />
+          <Skeleton className="h-4 w-4/5" />
+          <Skeleton className="h-40 w-full" radius="card" />
+          <span className="sr-only">{copy.app.loadingLessonText}</span>
+        </div>
       ) : null}
     </AppShell>
   );

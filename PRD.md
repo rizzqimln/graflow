@@ -5,6 +5,8 @@
 **Status:** Draft  
 **Target Platform:** Web Application (Responsive for Desktop & Mobile Web)
 
+> **Current implementation note (January 2027):** The app ships 30 modules across four sections (Grammar, Reading, Vocabulary, Writing), with English and Indonesian interface text. Email/password auth and password reset are built. Google OAuth and the optional Placement Assessment are not built yet.
+
 ---
 
 ## 1. Executive Summary & Goals
@@ -128,28 +130,53 @@ To accommodate both beginners (Rahma) and intermediate intuitive speakers (Fajar
 
 ---
 
-## 5. Initial Course Curriculum (MVP Grammar Topics)
+## 5. Current Course Curriculum (30 Modules, 4 Sections)
 
-To serve both Rahma (Beginner) and Fajar (Intuitive Intermediate), the MVP will launch with **13 focused grammar modules** across three tracks:
+To serve both Rahma (Beginner) and Fajar (Intuitive Intermediate), the app offers **30 modules** across four sections. Each section includes **2 everyday study-case modules** with 5 quiz questions each.
 
-### Track 1: Beginner (A1–A2) — *Weight: $1.0$*
+### Section 1: Grammar (15 modules)
+
+#### Track 1: Beginner (A1–A2) — *Weight: $1.0$*
 1. **Parts of Speech & Basic Word Order:** Nouns, verbs, adjectives, and building clear Subject–Verb–Object (SVO) sentences.
 2. **The "To Be" Verb & Pronouns:** Mastering *am / is / are*, subject vs. object pronouns, and possessive forms.
 3. **Present Simple vs. Present Continuous:** Talking about daily routines vs. actions happening right now.
 4. **Past Simple (Regular & Irregular Verbs):** Describing completed past events without mixing up verb forms.
 5. **Articles & Core Prepositions:** Knowing when to use *a, an, the* and *in, on, at* for time and place.
+6. **Everyday Grammar: Ordering Food & Drinks:** Polite orders with *would like*, countable and uncountable nouns, and café requests.
 
-### Track 2: Intermediate (B1–B2) — *Weight: $1.5$*
-6. **Present Perfect vs. Past Simple:** Fixing the most common "it sounds right" mistake (*"I have seen"* vs. *"I saw"*).
-7. **Subject–Verb Agreement:** Handling tricky subjects, collective nouns, and long descriptive phrases.
-8. **Modals of Necessity, Advice & Possibility:** Understanding the nuances of *must, have to, should, might,* and *could*.
-9. **Conditionals (Zero, First & Second):** Structuring accurate *if*-clauses for facts, future plans, and hypotheticals.
-10. **Active vs. Passive Voice:** Knowing when to emphasize the action rather than the doer (key for academic writing).
+#### Track 2: Intermediate (B1–B2) — *Weight: $1.5$*
+7. **Present Perfect vs. Past Simple:** Fixing the most common "it sounds right" mistake (*"I have seen"* vs. *"I saw"*).
+8. **Subject–Verb Agreement:** Handling tricky subjects, collective nouns, and long descriptive phrases.
+9. **Modals of Necessity, Advice & Possibility:** Understanding the nuances of *must, have to, should, might,* and *could*.
+10. **Conditionals (Zero, First & Second):** Structuring accurate *if*-clauses for facts, future plans, and hypotheticals.
+11. **Active vs. Passive Voice:** Knowing when to emphasize the action rather than the doer (key for academic writing).
+12. **Everyday Grammar: Making Plans & Invitations:** Present continuous for future plans, invitations, and polite rescheduling.
 
-### Track 3: Advanced (C1–C2) — *Weight: $2.0$*
-11. **Relative Clauses & Sentence Combining:** Using *who, which, that,* and *whose* to write smoother, complex sentences.
-12. **Third & Mixed Conditionals:** Expressing past regrets and complex cause-and-effect relationships.
-13. **Parallel Structure & Modifiers:** Eliminating dangling modifiers and keeping formal writing crisp and balanced.
+#### Track 3: Advanced (C1–C2) — *Weight: $2.0$*
+13. **Relative Clauses & Sentence Combining:** Using *who, which, that,* and *whose* to write smoother, complex sentences.
+14. **Third & Mixed Conditionals:** Expressing past regrets and complex cause-and-effect relationships.
+15. **Parallel Structure & Modifiers:** Eliminating dangling modifiers and keeping formal writing crisp and balanced.
+
+### Section 2: Reading (5 modules)
+1. **Reading for Main Ideas:** Find the topic sentence, main idea, and supporting details in short passages.
+2. **Finding Details & Evidence:** Scan for facts, examples, and evidence that support the writer's point.
+3. **Inference & Author's Purpose:** Read between the lines and identify why the writer chose each detail.
+4. **Everyday Reading: Signs, Notices & Messages:** Read campus signs, notices, and chat messages to find key details.
+5. **Everyday Reading: Travel Bookings & Confirmations:** Scan bookings and confirmations for times, prices, seat numbers, and rules.
+
+### Section 3: Vocabulary (5 modules)
+1. **Everyday Academic Words:** Use high-frequency words like *improve, require, provide, avoid,* and *benefit*.
+2. **Word Forms & Collocations:** Choose the right noun, verb, or adjective form and natural word pairs.
+3. **Precise Verbs & Academic Tone:** Replace vague verbs with precise academic choices and control tone.
+4. **Everyday Words: Food, Shopping & Prices:** Use everyday words for meals, groceries, receipts, and paying.
+5. **Everyday Words: Appointments, Email & Office Talk:** Learn words for schedules, rescheduling, deadlines, and follow-ups.
+
+### Section 4: Writing (5 modules)
+1. **Building Clear Paragraphs:** Write a strong topic sentence, supporting sentences, and a closing sentence.
+2. **Linking Ideas with Transitions:** Connect sentences with contrast, cause, and addition transitions.
+3. **Editing for Clarity & Conciseness:** Cut wordiness, fix ambiguity, and tighten formal sentences.
+4. **Everyday Writing: Chats & Short Notes:** Write clear short messages, reminders, and notes for daily life.
+5. **Everyday Writing: Emails & Requests:** Write polite emails for requests, bookings, and schedule changes.
 
 ---
 
@@ -167,17 +194,25 @@ To serve both Rahma (Beginner) and Fajar (Intuitive Intermediate), the MVP will 
 | `proficiency_score` | `numeric` | Calculated weighted score $P$ ($0$–$100$) |
 | `estimated_cefr` | `text` | Calculated CEFR rank (`A1` to `C2`) |
 | `estimated_toefl` | `text` | Calculated TOEFL ITP reference range (e.g., `460–542`) |
+| `reminder_enabled` | `boolean` | Whether the daily reminder is on |
+| `reminder_time` | `time` | Preferred daily reminder time |
 | `created_at` | `timestamp` | Account creation timestamp |
 
 #### 2. `courses` *(Supporting Entity)*
 | Column | Type | Description |
 | :--- | :--- | :--- |
 | `id` | `uuid` (PK) | Unique course identifier |
+| `slug` | `text` | Stable unique slug used by seed data and upserts |
+| `sort_order` | `integer` | Display order across the 30 modules |
 | `title` | `text` | Course/Material title (e.g., "Present Perfect vs. Past Simple") |
 | `description` | `text` | Short summary of what the user will learn |
+| `section` | `text` | `grammar`, `reading`, `vocabulary`, or `writing` (defaults to `grammar`) |
 | `difficulty_level` | `text` | `Beginner`, `Intermediate`, or `Advanced` |
 | `difficulty_weight` | `numeric` | Weight factor ($1.0$, $1.5$, or $2.0$) |
-| `content_body` | `jsonb` / `text` | Structured lesson material and examples |
+| `cefr_band` | `text` | CEFR band shown in the catalog (e.g., `A1–A2`) |
+| `estimated_minutes` | `integer` | Estimated lesson time in minutes |
+| `grammar_tags` | `text[]` | Short topic tags shown on the lesson |
+| `content_body` | `jsonb` | Structured lesson sections (`heading`, `body`, `tag`, `examples`, optional `passage`, `keyPoints`, `vocabulary`) |
 | `quiz_data` | `jsonb` | Array of mini-quiz questions, options, and explanations |
 
 #### 3. `doing_courses` (User Course Progress)
@@ -195,7 +230,8 @@ To serve both Rahma (Beginner) and Fajar (Intuitive Intermediate), the MVP will 
 | :--- | :--- | :--- |
 | `id` | `uuid` (PK) | Unique task/reminder ID |
 | `user_id` | `uuid` (FK) | References `users.id` |
-| `title` | `text` | Task description (e.g., "Complete 1 Grammar Lesson") |
+| `title` | `text` | Task description (e.g., "Complete 1 English Lesson") |
+| `description` | `text` | Optional helper text |
 | `is_completed` | `boolean` | Completion status for the current day |
 | `reminder_time` | `time` | Optional preferred daily reminder time |
 | `due_date` | `date` | Date the task applies to |

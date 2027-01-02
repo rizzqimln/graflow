@@ -27,13 +27,14 @@ This file provides context, architectural constraints, and coding standards for 
 
 Agents **MUST** adhere to these visual constraints when building or modifying UI components:
 
-1. **Color Palette (60 / 30 / 10):**
-   * Main Background (60%): `#0F1115`
-   * Secondary Accent (30%): `#CB58DB` (active buttons, progress bars, CEFR/TOEFL badges, focus rings)
+1. **Color Palette (60 / 30 / 10):** Use `DESIGN.md` and `src/index.css` tokens as the source of truth.
+   * Main Background (60%): `#F5F5F5`
+   * Secondary Accent (30%): `#8CE329` (active buttons, progress bars, CEFR/TOEFL badges, focus rings)
    * Third Surface (10%): `#363636` (default buttons, subtle fills)
-   * Borders: Always use white or semi-transparent white (`rgba(255, 255, 255, 0.10)` default, `0.22` strong).
+   * Text: `#1F2328` primary, `#5A5F66` secondary, `#3F6B0A` accent text.
+   * Borders: semi-transparent ink (`rgba(31, 35, 40, 0.12)` subtle, `0.28` strong, `0.55` control).
 2. **Glassmorphism:**
-   * Apply subtle glassmorphism (`backdrop-filter: blur(12px)` + translucent fills) to cards, modals, and buttons. Do not overdo shadows or gradients.
+   * Cards use translucent surfaces. Reserve `backdrop-filter: blur(12px)` for navigation chrome (sticky header and mobile drawer). Do not overdo shadows or gradients.
 3. **Typography:**
    * Primary UI & Reading: `DM Sans`
    * Stats, CEFR/TOEFL Badges, & Grammar Tags: `Space Grotesk`

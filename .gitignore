@@ -12,3 +12,4 @@ dist/
 # Local editor & OS files
 *.local
 .DS_Store
+/freebuff-sites-build/

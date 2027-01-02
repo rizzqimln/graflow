@@ -1,5 +1,6 @@
 import type {
   CefrLevel,
+  CourseSection,
   CourseStatus,
   DifficultyLevel,
   LessonSection,
@@ -49,6 +50,7 @@ export interface Database {
           sort_order: number;
           title: string;
           description: string;
+          section: CourseSection;
           difficulty_level: DifficultyLevel;
           difficulty_weight: number;
           cefr_band: string;
@@ -64,6 +66,7 @@ export interface Database {
           sort_order: number;
           title: string;
           description: string;
+          section?: CourseSection;
           difficulty_level: DifficultyLevel;
           difficulty_weight: number;
           cefr_band: string;
@@ -79,6 +82,7 @@ export interface Database {
           sort_order?: number;
           title?: string;
           description?: string;
+          section?: CourseSection;
           difficulty_level?: DifficultyLevel;
           difficulty_weight?: number;
           cefr_band?: string;

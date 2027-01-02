@@ -1,5 +1,7 @@
 export type DifficultyLevel = 'Beginner' | 'Intermediate' | 'Advanced';
 
+export type CourseSection = 'grammar' | 'reading' | 'vocabulary' | 'writing';
+
 export type CourseStatus = 'not_started' | 'in_progress' | 'completed';
 
 export type CefrLevel = 'A1' | 'A2' | 'B1' | 'B2' | 'C1' | 'C2';
@@ -12,11 +14,19 @@ export interface LessonExample {
   note: string;
 }
 
+export interface LessonVocabularyItem {
+  term: string;
+  meaning: string;
+}
+
 export interface LessonSection {
   heading: string;
   body: string;
   tag: string;
   examples: LessonExample[];
+  passage?: string;
+  keyPoints?: string[];
+  vocabulary?: LessonVocabularyItem[];
 }
 
 export interface QuizQuestion {
@@ -29,9 +39,11 @@ export interface QuizQuestion {
 
 export interface Course {
   id: string;
+  slug: string;
   order: number;
   title: string;
   description: string;
+  section: CourseSection;
   difficulty_level: DifficultyLevel;
   difficulty_weight: number;
   cefr_band: string;

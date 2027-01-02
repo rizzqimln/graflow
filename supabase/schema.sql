@@ -1,13 +1,9 @@
--- =============================================================================
--- Graflow — Milestone 3A Database Schema (Supabase / PostgreSQL)
--- Matches PRD.md Section 6 Data Model & AGENTS.md security rules
--- =============================================================================
+-- Graflow: Milestone 3A Database Schema (Supabase / PostgreSQL)
+-- Matches PRD.md Section 6 Data Model & AGENTS.md security rules.
 
 create extension if not exists pgcrypto;
 
--- -----------------------------------------------------------------------------
 -- 1. public.users (extends auth.users)
--- -----------------------------------------------------------------------------
 create table if not exists public.users (
   id uuid primary key references auth.users(id) on delete cascade,
   full_name text not null default '',
@@ -21,15 +17,15 @@ create table if not exists public.users (
   created_at timestamptz not null default now()
 );
 
--- -----------------------------------------------------------------------------
--- 2. public.courses (grammar modules, lessons, and mini quizzes)
--- -----------------------------------------------------------------------------
+-- 2. public.courses (modules, lessons, and mini quizzes)
 create table if not exists public.courses (
   id uuid primary key default gen_random_uuid(),
   slug text not null unique,
   sort_order integer not null unique check (sort_order > 0),
   title text not null,
   description text not null,
+  section text not null default 'grammar'
+    check (section in ('grammar', 'reading', 'vocabulary', 'writing')),
   difficulty_level text not null
     check (difficulty_level in ('Beginner', 'Intermediate', 'Advanced')),
   difficulty_weight numeric(3, 1) not null
@@ -42,9 +38,20 @@ create table if not exists public.courses (
   created_at timestamptz not null default now()
 );
 
--- -----------------------------------------------------------------------------
+-- Add the section column to existing projects without dropping data.
+alter table public.courses
+  add column if not exists section text not null default 'grammar';
+
+alter table public.courses
+  drop constraint if exists courses_section_check;
+
+alter table public.courses
+  add constraint courses_section_check
+  check (section in ('grammar', 'reading', 'vocabulary', 'writing'));
+
+create index if not exists idx_courses_section on public.courses (section);
+
 -- 3. public.doing_courses (user course progress & best mini-quiz score)
--- -----------------------------------------------------------------------------
 create table if not exists public.doing_courses (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null references public.users(id) on delete cascade,
@@ -60,9 +67,7 @@ create table if not exists public.doing_courses (
 create index if not exists idx_doing_courses_user_id
   on public.doing_courses (user_id);
 
--- -----------------------------------------------------------------------------
 -- 4. public.tasks_reminders (daily habit tasks & optional reminder time)
--- -----------------------------------------------------------------------------
 create table if not exists public.tasks_reminders (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null references public.users(id) on delete cascade,
@@ -78,9 +83,7 @@ create table if not exists public.tasks_reminders (
 create index if not exists idx_tasks_reminders_user_due
   on public.tasks_reminders (user_id, due_date);
 
--- -----------------------------------------------------------------------------
 -- Triggers & Helper Functions
--- -----------------------------------------------------------------------------
 
 -- Automatically create a public.users profile when a user signs up via Supabase Auth
 create or replace function public.handle_new_user()
@@ -129,9 +132,7 @@ create trigger doing_courses_before_update
   before update on public.doing_courses
   for each row execute function public.handle_doing_courses_before_update();
 
--- -----------------------------------------------------------------------------
 -- Row Level Security (RLS)
--- -----------------------------------------------------------------------------
 
 alter table public.users enable row level security;
 alter table public.courses enable row level security;
@@ -217,9 +218,7 @@ create policy "tasks_reminders_delete_own"
   to authenticated
   using (auth.uid() = user_id);
 
--- -----------------------------------------------------------------------------
 -- Role Grants (RLS policies above enforce row-level ownership)
--- -----------------------------------------------------------------------------
 grant usage on schema public to anon, authenticated;
 grant select on public.courses to anon, authenticated;
 grant select, insert, update on public.users to authenticated;

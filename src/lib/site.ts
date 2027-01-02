@@ -1,0 +1,4 @@
+export const SITE_URL = (import.meta.env.VITE_SITE_URL?.trim() || 'https://graflow.app').replace(
+  /\/$/,
+  ''
+);

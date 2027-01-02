@@ -1,148 +1,257 @@
 # Design System Specification — Graflow
 
 **Project Name:** Graflow  
-**Document Version:** 1.0  
-**Status:** Draft  
+**Document Version:** 2.0  
+**Status:** Active  
 **Target:** Responsive Web Application (Desktop-first compact layout, scaling down to `375px` mobile)
+
+> **Source of truth for code:** `src/index.css` (`@theme` tokens and component classes). This document explains those tokens and how to use them. If the two disagree, fix this document to match the code or change both in the same commit.
 
 ---
 
 ## 1. Visual Direction & Principles
 
-Graflow’s interface is designed to make grammar study feel calm, modern, and frictionless—stripping away visual clutter so learners can focus on sentence structure and active recall.
+Graflow’s interface is designed to make grammar and English study feel calm, modern, and frictionless. It removes visual clutter so learners can focus on sentence structure and active recall.
 
-* **Style:** Minimalist dark-mode aesthetic enhanced with **minor glassmorphism** (subtle translucent surfaces, soft background blur, and crisp hairlines) to create depth without visual noise.
-* **Density:** **Compact**. Built for desktop productivity—maximizing visible lesson content, quiz options, and dashboard metrics above the fold—while gracefully stacking down to `375px` mobile screens.
-* **Focus on Readability:** High contrast for grammar examples and explanations, using accent colors deliberately to highlight active states, progress, and correct/incorrect feedback.
+* **Style:** Minimalist light-mode canvas with **minor glassmorphism** — translucent card fills, crisp semi-transparent hairlines, and blur reserved for navigation chrome only.
+* **Canvas Motif (Static Study Grid):** The `#F5F5F5` canvas carries a static `32px` graph-paper grid drawn in `rgba(31, 35, 40, 0.055)` (`.study-grid-bg`). **Reason:** Graflow is a worksheet and drill product; the grid reads as a study desk and never animates. It is the app's one texture, applied to the shell only, never behind cards or inside cards.
+* **Design Dials:** `ENERGY 2 / RHYTHM 2 / MOTION 1` — calm, focused study workspace. Motion is limited to short hover/focus transitions and the skeleton shimmer while content loads. Backgrounds and the study grid never animate.
+* **Density:** **Compact.** Built for desktop productivity — more lesson content, quiz options, and dashboard metrics above the fold — and stacks cleanly down to `375px`.
+* **Readability:** High contrast for grammar examples and explanations. Accent color marks only active state, progress, and correct/incorrect feedback. It is not used as decoration.
+* **Language:** Interface supports English and Indonesian (`EN` / `ID`). Every new UI string must exist in both `src/lib/i18n.tsx` copies. Lesson content is localized in `src/lib/idContent/`: when `ID` is active, course titles, descriptions, section headings, explanations, example notes, vocabulary meanings, key points, and quiz prompts/feedback show Indonesian. English example sentences, reading passages, vocabulary terms, grammar tags, and quiz answer options stay in English because they are the material being studied.
 
 ---
 
 ## 2. Color Tokens
 
-The palette follows a **60 / 30 / 10** visual hierarchy, extended with translucent glass surfaces and semantic feedback colors for quizzes.
+The palette follows a **60 / 30 / 10** visual hierarchy plus translucent card surfaces and semantic quiz colors. Tokens live in `src/index.css` (`@theme` for Tailwind classes, `:root` for CSS). Components use token classes and CSS variables, never raw hex or rgba values.
 
 ### Core Brand & Surface Tokens
 
-| Token Name | Role / Ratio | Hex / Value | Usage |
+| Token Name | Tailwind class | Role / Ratio | Hex / Value | Usage |
+| :--- | :--- | :--- | :--- | :--- |
+| `--color-bg-main` | `bg-bg-main` | **Main (60%)** | `#F5F5F5` | App canvas, page background |
+| `--color-accent-secondary` | `text-accent-secondary` | **Secondary (30%)** | `#8CE329` | Active buttons, progress bars, CEFR/TOEFL badges, active nav marks |
+| `--color-surface-third` | `bg-surface-third` | **Third (10%)** | `#363636` | Default buttons, dark panels (Next lesson panel), elevated controls |
+| `--color-accent-text` | `text-accent-text` | Accent text | `#3F6B0A` | Small accent text, tinted chips, focus outlines |
+
+### Glass & Action Surfaces
+
+| Token Name | Tailwind class | Value | Usage |
 | :--- | :--- | :--- | :--- |
-| `--bg-main` | **Main (60%)** | `#0F1115` | Primary app canvas, page background |
-| `--accent-secondary` | **Secondary (30%)** | `#CB58DB` | Active buttons, progress bars, CEFR/TOEFL badges, active nav indicators, focus rings |
-| `--surface-third` | **Third (10%)** | `#363636` | Default buttons, elevated interactive controls, subtle surface fills |
+| `--color-glass-surface` | `bg-glass-surface` | `rgba(255, 255, 255, 0.86)` | Cards, modals, quiz containers. Translucent fill **without** blur |
+| `--color-glass-surface-hover` | `bg-glass-surface-hover` | `rgba(255, 255, 255, 0.96)` | Interactive card hover fill |
+| `--color-glass-accent` | `bg-glass-accent` | `rgba(140, 227, 41, 0.20)` | Rank badge, active nav item tint |
+| `--color-accent-action` | `bg-accent-action` | `#8CE329` | Primary CTA fill with `#1F2328` text (9.88:1 WCAG AA) |
+| `--color-accent-action-hover` | `bg-accent-action-hover` | `#7CCF1E` | Primary CTA hover with `#1F2328` text (8.13:1 WCAG AA) |
 
-### Glassmorphism & Elevated Surfaces
-
-| Token Name | Value | Usage |
-| :--- | :--- | :--- |
-| `--glass-surface` | `rgba(54, 54, 54, 0.40)` | Cards, modals, quiz containers (paired with `backdrop-filter: blur(12px)`) |
-| `--glass-surface-hover` | `rgba(54, 54, 54, 0.60)` | Interactive card hover states |
-| `--glass-accent` | `rgba(203, 88, 219, 0.22)` | Active button glass fill, selected quiz option tint |
+**Blur dose cap:** `backdrop-filter: blur(12px)` appears on only two things: the sticky header (`bg-bg-main/85`) and the mobile menu drawer (`bg-bg-main/95`). Cards never stack blur.
 
 ### Typography & Border Tokens
 
-| Token Name | Value | Usage |
-| :--- | :--- | :--- |
-| `--text-primary` | `#F4F4F6` | Headings, primary lesson text, active labels |
-| `--text-secondary` | `#A1A1AA` | Descriptions, metadata, inactive nav items |
-| `--text-muted` | `#71717A` | Placeholders, disclaimers, timestamps |
-| `--border-subtle` | `rgba(255, 255, 255, 0.10)` | Default card, input, and divider borders |
-| `--border-strong` | `rgba(255, 255, 255, 0.22)` | Hover borders, active inputs, modal outlines |
+| Token Name | Tailwind class | Value | Usage |
+| :--- | :--- | :--- | :--- |
+| `--color-text-primary` | `text-text-primary` | `#1F2328` | Headings, primary lesson text, active labels |
+| `--color-text-secondary` | `text-text-secondary` | `#5A5F66` | Descriptions, metadata, inactive nav items |
+| `--color-text-muted` | `text-text-muted` | `#5A5F66` | Placeholders, helper text (meets WCAG AA on light surfaces) |
+| `--color-text-inverse` | `text-text-inverse` | `#F5F5F5` | Text on `#363636` surfaces and dark panels |
+| `--color-border-subtle` | `border-border-subtle` | `rgba(31, 35, 40, 0.12)` | Default card, divider, table row borders |
+| `--color-border-strong` | `border-border-strong` | `rgba(31, 35, 40, 0.28)` | Hover borders, active nav item, modal outline |
+| `--color-border-control` | `border-border-control` | `rgba(31, 35, 40, 0.55)` | Resting form control borders (non-text contrast 3.55:1) |
+| `--color-status-incorrect-text` | `text-status-incorrect-text` | `#B91C1C` | Error text on light surfaces (borders/icons keep `#DC2626`) |
 
 ### Semantic Tokens (Quizzes & Validation)
 
-| Token Name | Value | Usage |
-| :--- | :--- | :--- |
-| `--status-correct` | `#22C55E` | Correct quiz answers, completed tasks |
-| `--status-incorrect` | `#EF4444` | Incorrect quiz answers, form validation errors |
-| `--status-warning` | `#F59E0B` | Streaks at risk, placement hints |
+| Token Name | Tailwind class | Value | Usage |
+| :--- | :--- | :--- | :--- |
+| `--color-status-correct` | `text-status-correct` | `#166534` | Correct quiz answers, completed tasks |
+| `--color-status-incorrect` | `text-status-incorrect` | `#DC2626` | Incorrect quiz answers, invalid control borders |
+| `--color-status-warning` | `text-status-warning` | `#92400E` | Streaks at risk, placement hints |
+
+Tones for `Badge` / `InlineAlert` use these values at low alpha: border at `/40`, fill at `/10` (accent chip: border `accent-text/30`, fill `accent-action/20`).
 
 ---
 
 ## 3. Typography
 
 ### Font Families
-* **Sans (Primary UI & Reading):** `DM Sans` — Clean, geometric, and highly legible for bite-sized grammar lessons and UI controls.
-* **Mono / Technical Accent:** `Space Grotesk` — Used for CEFR/TOEFL scores, progress percentages, grammar tags (`SVO`, `B1`), and sentence-structure highlights.
+* **Sans (UI & reading):** `DM Sans` (`--font-sans`). Clean and legible for short lessons and controls.
+* **Technical accent:** `Space Grotesk` (`--font-mono`). Used only for numbers and tags: CEFR/TOEFL, scores, percentages, module counts, quiz question numbers, vocabulary terms. It is never used for headings or body copy.
 
-### Compact Type Scale
+### Type Scale (as implemented)
 
-| Role | Font Family | Size | Line Height | Weight | Usage |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| **Display / H1** | `DM Sans` | `28px` (`1.75rem`) | `1.2` | `700` | Landing hero, primary page titles |
-| **Heading / H2** | `DM Sans` | `20px` (`1.25rem`) | `1.3` | `600` | Section headers, lesson titles |
-| **Subheading / H3** | `DM Sans` | `16px` (`1rem`) | `1.4` | `600` | Card titles, quiz question prompts |
-| **Body (Default)** | `DM Sans` | `14px` (`0.875rem`) | `1.55` | `400` | Lesson reading material, explanations |
-| **Body Small** | `DM Sans` | `13px` (`0.8125rem`) | `1.45` | `400` | Card descriptions, helper text, buttons |
-| **Caption / Label** | `DM Sans` | `12px` (`0.75rem`) | `1.35` | `500` | Timestamps, disclaimers, form labels |
-| **Stat / Badge** | `Space Grotesk` | `14px–24px` | `1.1` | `600` | CEFR rank (`B2`), TOEFL range (`543–626`), quiz scores |
+Root font size is `16px`; body default is `14px`.
+
+| Role | Size / Line height | Weight | Usage |
+| :--- | :--- | :--- | :--- |
+| **Landing H1** | `34px` → `42px` from `sm` (`1.08`, tight tracking) | `700` | Landing hero headline only |
+| **Page H2** | `24px` (`1.25`, tight tracking) | `600` | Auth headline, top-level page titles |
+| **Section heading** | `22px` (`1.3`, tight tracking) | `600` | `SectionHeading` titles |
+| **Subheading / H3** | `16px` (`1.4`) | `600` | Card titles, quiz question prompts, modal title |
+| **Body** | `14px` (`1.55`) | `400` | Lesson reading material, explanations |
+| **Body small** | `13px` (`1.45`) | `400` | Card descriptions, helper text, buttons |
+| **Caption / Label** | `12px` (`1.35`) | `500` | Timestamps, disclaimers, form labels, nav metadata |
+| **Stat / Badge** | `12px–24px` (`1.0–1.1`) | `600` | CEFR rank, TOEFL range, quiz scores, counts (`Space Grotesk`) |
+
+Type is not fluid beyond the landing H1 step. For a new heading not in this table, reuse the nearest role instead of adding a size.
 
 ---
 
-## 4. Spacing, Shape & Glassmorphism
+## 4. Spacing, Shape & Motion
 
-### Spacing Grid (`4px` Base Unit)
-All margins, paddings, and layout gaps adhere to a strict `4px` base grid for compact alignment:
-* **Micro (`4px`):** Icon-to-label gaps, inline badge padding.
-* **Tight (`8px`):** Related list items, compact button groups, input-to-label spacing.
-* **Standard (`18px`):** Internal card padding, modal padding, standard element spacing.
-* **Section Gap (`24px`):** Separation between dashboard widgets, course tracks, and major layout blocks.
+### Spacing Grid (`4px` base unit)
+
+Defined in `@theme` as `--spacing-micro: 4px`, `--spacing-tight: 8px`, `--spacing-standard: 18px`, `--spacing-section: 24px`.
+
+* **Micro (`4px`):** icon-to-label gaps, inline badge padding.
+* **Tight (`8px`):** related list items, compact button groups, label-to-input spacing.
+* **Standard (`18px`):** internal card padding (`GlassCard` uses `p-[18px]`), standard element spacing.
+* **Section gap (`24px`):** separation between page sections and dashboard widgets (`gap-6`).
+* **Dense rows:** course rows and skeleton cards use `16px` (`p-4`) padding because they are rows, not cards.
 
 ### Border Radius
-* **Buttons & Inputs:** `6px` (`rounded-[6px]`)
-* **Cards, Modals & Quiz Containers:** `8px` (`rounded-[8px]`)
+* **Controls (buttons, inputs, badges, chips, progress bar):** `6px` (`rounded-[6px]`).
+* **Cards, modals, quiz containers, icon tiles:** `8px` (`rounded-[8px]`).
+* **No pill shapes** except small inline badges where width is tiny. Do not add other radii.
+* Tokens in `@theme`: `--radius-control: 6px`, `--radius-card: 8px`.
 
-### Borders & Glassmorphism Recipe
-Borders must always use **white or semi-transparent white** to catch light against the `#0F1115` canvas.
+### Borders, Shadow & Surface Recipe
+Borders use semi-transparent ink so edges stay visible on `#F5F5F5`. Cards sit flat with a `0 1px 2px rgba(31, 35, 40, 0.04)` hairline shadow. Interactive cards lift to `0 4px 12px rgba(31, 35, 40, 0.07)` on hover. Dialogs use `0 12px 32px rgba(31, 35, 40, 0.18)`. No other shadows.
+
 ```css
-/* Standard Glass Card */
+/* Static study-grid canvas (shell only) */
+.study-grid-bg {
+  background-color: #F5F5F5;
+  background-image:
+    linear-gradient(to right, rgba(31, 35, 40, 0.055) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(31, 35, 40, 0.055) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+
+/* Translucent card: no backdrop-filter */
 .glass-card {
-  background: rgba(54, 54, 54, 0.35);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(255, 255, 255, 0.10);
+  background: var(--glass-surface);
+  border: 1px solid var(--border-subtle);
   border-radius: 8px;
+  box-shadow: 0 1px 2px rgba(31, 35, 40, 0.04);
 }
 ```
+
+### Motion
+
+All state transitions use `--ease-smooth: cubic-bezier(0.22, 1, 0.36, 1)`.
+
+| Motion | Duration | Usage |
+| :--- | :--- | :--- |
+| Control hover / color | `150–200ms` | Buttons, links, cards, inputs |
+| Input focus ring | `150ms` | Border color and ring |
+| Skeleton shimmer | `1.6s` ease-in-out loop | Only while content loads; disabled under reduced motion |
+
+No other looping animation exists. Under `prefers-reduced-motion: reduce`, all animations and transitions collapse to `0.01ms`, iteration count is `1`, and smooth scrolling is off.
 
 ---
 
 ## 5. Component Rules & States
 
-### Buttons
-All buttons use `6px` border radius, compact padding (`8px 14px`), and subtle glassmorphism.
-* **Default Button (Third Color):**
-  * Background: `rgba(54, 54, 54, 0.65)` with `backdrop-filter: blur(8px)`.
-  * Border: `1px solid rgba(255, 255, 255, 0.12)`.
-  * Hover: Lightens to `rgba(54, 54, 54, 0.85)` with `border-color: rgba(255, 255, 255, 0.25)`.
-* **Active / Primary CTA Button (Secondary Color):**
-  * Background: `rgba(203, 88, 219, 0.80)` (or `#CB58DB` at full opacity for high-priority CTAs) with `backdrop-filter: blur(8px)`.
-  * Border: `1px solid rgba(255, 255, 255, 0.22)`.
-  * Hover: Subtle glow (`0 0 14px rgba(203, 88, 219, 0.35)`).
-* **Disabled State:** `opacity: 0.45`, `cursor: not-allowed`, no hover elevation.
+### Atomic Primitives (`src/components/ui/`)
 
-### Inputs & Form Controls
-* Height: `38px` (compact).
-* Radius: `6px`.
-* Background: `rgba(15, 17, 21, 0.60)` with `1px solid rgba(255, 255, 255, 0.12)`.
-* Focus State: Border transitions to `#CB58DB` with a subtle `2px` outer ring (`rgba(203, 88, 219, 0.25)`).
+Pages compose these primitives. Do not write one-off buttons, chips, alerts, filters, or headings.
+
+| Primitive | File | Rules |
+| :--- | :--- | :--- |
+| `Button` / `ButtonLink` | `Button.tsx` | Variants `default`, `primary`, `active`, `inverse`. `min-height` `44px` mobile, `34px` from `md`. Padding `px-3.5 py-2`, `13px` medium text, `6px` radius. |
+| `IconButton` | `IconButton.tsx` | Icon-only; requires `label` (`aria-label`). `44px × 44px` mobile, `34px × 34px` from `md`. |
+| `SegmentedControl` | `SegmentedControl.tsx` | Single-choice filter. Native buttons with `aria-pressed` inside a labelled `role="group"`. Selected uses solid accent; unselected uses outlined translucent surface. `size="compact"` for dense toolbars. Never use partial `role="tab"` markup. |
+| `LanguageSwitcher` | `LanguageSwitcher.tsx` | EN / ID buttons, same selected/unselected treatment as `SegmentedControl`. Shows a `Languages` icon and `aria-label` from i18n. Persists in `localStorage` as `graflow.language`. |
+| `Badge` | `Badge.tsx` | Tones `neutral`, `accent`, `success`, `warning`, `danger`. `mono` flag for numbers/tags. `6px` radius. Use for status and metadata only, never decoration. |
+| `InlineAlert` | `InlineAlert.tsx` | Inline feedback banner. Tones `error`, `warning`, `success`, `info`. `role="alert"` for errors, `role="status"` for non-blocking messages. |
+| `Input` | `Input.tsx` | Visible label, helper/error linked by `aria-describedby`, `aria-invalid` on error, `16px` text on mobile, `13px` from `md`. |
+| `GlassCard` | `GlassCard.tsx` | Translucent card. `interactive` adds hover lift; `noPadding` for tables/lists. Always `min-w-0`. |
+| `Skeleton` / `SkeletonCard` | `Skeleton.tsx` | Layout-matching loaders. `role="status"` and a screen-reader "Loading" label on cards. |
+| `EmptyState` | `EmptyState.tsx` | Icon tile, title, 1–2 sentence explanation, direct CTA. `headingLevel` (`h2`/`h3`), `plain` when it sits inside another card (no nested boxes). |
+| `ProgressBar` | `ProgressBar.tsx` | Real value only (`0–100`). Uses `role="progressbar"` with `aria-valuenow`. Accent fill on `text-primary/10` track, `6px` radius. |
+| `RankBadge` | `RankBadge.tsx` | CEFR + TOEFL range in `Space Grotesk`. `compact` for the header nav. Always `w-fit`, never stretch. |
+| `SectionHeading` | `SectionHeading.tsx` | Title (`h2` / `h3`), optional description, optional `eyebrow` (mono, accent text, short — not a duplicate of the title), optional action slot aligned right from `lg`. |
+
+### Shell & Navigation (`src/components/layout/AppShell.tsx`)
+* **Widths:** `1120px` for guests (landing, auth), `1240px` for signed-in pages. `LessonPage` inner content caps at `1072px` with a `220px` sticky outline sidebar from `lg`.
+* **Sticky header:** `60px` tall, `bg-bg-main/85` with `backdrop-blur-[12px]`, bottom `border-border-subtle`. Holds the `G` monogram brand link, primary `nav` (Dashboard, Courses) from `md`, language switcher, and either auth actions or the compact rank badge and Logout.
+* **Nav item states:** active item uses `bg-glass-accent`, `border-border-strong`, semibold text, and `aria-current` (`page` or `location` for hash links). Inactive uses `nav-link-quiet`.
+* **Mobile menu:** `IconButton` trigger (`Menu` / `X`) with `aria-expanded` and `aria-controls`. The drawer is translucent (`bg-bg-main/95` + blur), stacks full-width `44px` rows, and closes on `Escape` with focus returned to the trigger.
+* **Legal dialog:** native `<dialog>` (`legal-dialog` class) with blurred backdrop, `460px` max width, `8px` radius, Escape and backdrop-click close, focus returned to the trigger button.
+* **Footer:** tagline, estimated-score disclaimer, Privacy and Terms buttons that open the dialog.
+
+### Surface Patterns
+* **Section icons:** Grammar, Reading, Vocabulary, and Writing share one icon each — `BookOpen`, `FileText`, `Languages`, `PenLine` — from `src/components/dashboard/sectionIcons.ts`. The landing section cards, dashboard section menu, course rows, and Next lesson panel all read this map. Icons are `lucide-react` at `strokeWidth={1.75}`; they are `aria-hidden` beside a visible label.
+* **Dashboard section menu:** five cards (All, Grammar, Reading, Vocabulary, Writing). Each shows the icon, label, and live module count. Selected card uses the active accent style.
+* **Next lesson panel:** dark `#363636` panel with inverse text and accent mono eyebrow. It is the one dark surface on a page.
+* **Landing surfaces:** curriculum list and scoring table sit on `GlassCard`. The scoring table fits `375px` with no inner horizontal scroll: no fixed `min-w`, `px-1.5` cell padding on mobile, `whitespace-nowrap` on headers and numeric cells, wrapping profile labels.
+* **Course row:** section icon, title, plain metadata, status-only badge (accent tone for `In Progress`), best-score bar, compact action. No decorative progress fill.
+
+### Buttons, Inputs & Focus
+* **Default button (third color):** `#363636` fill, `#F5F5F5` text, `1px solid rgba(255, 255, 255, 0.24)` border. Hover: `#454545`, border `rgba(255, 255, 255, 0.38)`.
+* **Primary CTA (secondary color):** `#8CE329` fill, `#1F2328` text, `1px solid var(--border-control)` border, top inset highlight. Hover: `#7CCF1E`, darker border, glow `0 2px 10px rgba(140, 227, 41, 0.28)`. This glow is the only glow in the system.
+* **Active variant:** same accent fill, semibold, no glow. Used for current filters and the current language.
+* **Inverse variant:** transparent with light border and text, for use on dark panels.
+* **Disabled:** `opacity: 0.45`, `cursor: not-allowed`, no hover effect.
+* **Inputs:** `44px` tall and `16px` text on mobile; `38px` and `13px` from `md`. Fill `rgba(255, 255, 255, 0.88)`, `1px solid var(--border-control)`, `6px` radius. Focus: `#3F6B0A` border plus `0 0 0 3px rgba(63, 107, 10, 0.16)` ring. Error: `#DC2626` border and ring, error text `#B91C1C`.
+* **Keyboard focus:** every interactive element shows `2px solid var(--accent-text)` with `2px` offset on `:focus-visible`. Never remove it.
+* **Cursor:** pointer on every enabled link, button, select, and selectable control; `not-allowed` when disabled.
+* **Labels & headings:** inputs always show a visible `<label>`. One `h1` per page, sections `h2`, cards `h3`. `EmptyState` and `SectionHeading` accept a heading level. Skip link to `#main-content` is the first focusable item.
 
 ### Empty States
-Whenever a list or dashboard section has no data (e.g., *No courses in progress*, *No completed quizzes yet*):
-1. **Simple Explanation:** Display a concise, friendly 1–2 sentence message explaining what happened (e.g., *"You haven't started any grammar lessons yet. Pick a topic to calculate your first CEFR score."*).
-2. **Direct CTA:** Always include a clear button (`Secondary` glass style) that directs the user straight to the **Course Catalog** or **Materials**.
+When a list or section has no data, show:
+1. **Cause:** a short, friendly 1–2 sentence message that says what is missing and why (for example: "You haven't started any lesson yet. Pick a topic to calculate your first CEFR score.").
+2. **Next action:** one primary button that leads straight to the Course Catalog or Materials.
+
+First run, filtered-to-empty, and failed load are different states and get different text. Do not reuse "No data".
 
 ### Loading States (Skeletons Only)
-* **Rule:** Always use **skeleton loaders** that mirror the exact layout of the incoming content (cards, text lines, CEFR badge).
-* **Strict Constraint:** **Avoid circular loading spinners** anywhere in the UI.
-* **Skeleton Style:** Base fill `rgba(54, 54, 54, 0.45)` with a smooth, subtle horizontal shimmer (`rgba(255, 255, 255, 0.06)`), matching the `6px` or `8px` radius of the component it represents.
+* Use **skeleton loaders** that mirror the incoming layout: card, title line, metadata line, progress bar, rank badge.
+* **No circular spinners anywhere in the UI.**
+* Skeleton fill `rgba(31, 35, 40, 0.08)`, shimmer `rgba(255, 255, 255, 0.60)`, matching the `6px` or `8px` radius of the real component. Shimmer is off under reduced motion.
+
+### Data Honesty
+* Progress bars, counts, and scores come only from real stored rows or quiz results. Never show placeholder percentages.
+* Dashboard totals derive only from loaded data. Loading, error, and empty states explain what happened and give a recovery action.
+* Any screen showing CEFR or TOEFL ITP values shows the estimated-reference disclaimer. It is a self-learning estimate, not an official certification.
+* Quiz retakes only overwrite `best_quiz_score` when the new score is strictly higher.
+
+### Copy & Decoration Rules
+* Sentence case for headings, buttons, and labels. No uppercase tracking tricks.
+* No decorative emoji, no sparkle/star/lightning icons, no arrows on buttons unless the action itself moves the user somewhere new.
+* No colored left stripes on cards unless they mark real state.
+* No badge with a dot that marks nothing. Status dots only when a real state exists.
 
 ---
 
 ## 6. Responsive Breakpoints
 
-Built for desktop productivity first, collapsing cleanly down to `375px`:
+Breakpoints are the Tailwind v4 defaults, chosen because the content breaks there. The layout has three real states, not two.
 
-| Breakpoint | Width | Layout Adaptation |
+| State | Width | Layout |
 | :--- | :--- | :--- |
-| **Desktop** | `≥ 1024px` | Multi-column dashboard (2–3 columns for course cards), side-by-side CEFR rank & daily tasks. |
-| **Tablet** | `768px – 1023px` | 2-column course grid, collapsible sidebar or compact top navigation bar. |
-| **Mobile** | `375px – 767px` | Single-column stack, `18px` horizontal page padding, full-width buttons (`40px` min tap target). |
+| **Mobile** | `< 640px` | Single column. `px-4` page gutter. Header collapses to the menu trigger. Full-width buttons, `44px` minimum targets, `44px` controls with spacing between them. |
+| **Small tablet** | `640px – 767px` | Section cards go to 2 columns (`sm:grid-cols-2`), landing table keeps compact padding, buttons stop being full-width. Mobile menu still used. |
+| **Tablet** | `768px – 1023px` | Header nav and desktop actions appear (`md`). Course rows switch to the 3-track desktop row. Section menu becomes 3 columns (`sm:grid-cols-3`). Controls drop to `34px`. |
+| **Desktop** | `≥ 1024px` | Full 12-column grids: landing hero `7/5` split, dashboard `7/5` next-lesson and rank split, 5-column section menu, `220px` lesson outline sidebar, `1240px` authenticated shell. |
+
+Rules that apply at every width:
+* No horizontal page scroll. Tables reflow or fit; long strings in flex rows get `min-w-0` on the text slot and `shrink-0` on sibling icons and buttons.
+* Tap targets are at least `44px × 44px` below `md` with space between them.
+* No hover-only interaction. Every hover effect has a tap equivalent with visible feedback.
+* Fixed chrome is compact (`60px` header) and never covers content.
+* Verify by dragging the viewport through the range, not only at two widths.
+
+---
+
+## 7. Code Map
+
+Component implementations are React primitives, not HTML sticker sheets:
+
+- **Primitives** → `src/components/ui/` — `Button`, `ButtonLink`, `IconButton`, `SegmentedControl`, `LanguageSwitcher`, `Badge`, `InlineAlert`, `Input`, `GlassCard`, `Skeleton`, `SkeletonCard`, `EmptyState`, `ProgressBar`, `RankBadge`, `SectionHeading`
+- **Shell** → `src/components/layout/AppShell.tsx` — header, nav, mobile drawer, language switcher, legal dialog, footer
+- **Dashboard parts** → `src/components/dashboard/` — `CourseRow`, `TaskWidget`, `sectionIcons.ts`
+- **Quiz** → `src/components/quiz/MiniQuiz.tsx`
+- **Tokens & classes** → `src/index.css` — `study-grid-bg`, `glass-card`, `glass-card-interactive`, `btn-glass-default`, `btn-glass-primary`, `btn-glass-active`, `btn-glass-inverse`, `nav-link-quiet`, `input-glass`, `input-glass-error`, `skeleton-shimmer`, `legal-dialog`
+- **Copy** → `src/lib/i18n.tsx` — English and Indonesian strings

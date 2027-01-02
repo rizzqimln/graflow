@@ -18,9 +18,11 @@ function makeCourse(
 ): Course {
   return {
     id,
+    slug: id,
     order,
     title: `Module ${order}`,
     description: 'Test grammar module',
+    section: 'grammar',
     difficulty_level,
     difficulty_weight: DIFFICULTY_WEIGHTS[difficulty_level],
     cefr_band:
@@ -130,7 +132,7 @@ describe('mapScoreToCefrAndToefl', () => {
   });
 });
 
-describe('calculateProficiency — Persona edge cases', () => {
+describe('calculateProficiency: Persona edge cases', () => {
   it('Rahma (Beginner): starts at A1 (0) with no completed lessons', () => {
     const result = calculateProficiency(MVP_COURSES, {});
     assert.equal(result.score, 0);
@@ -209,7 +211,7 @@ describe('calculateProficiency — Persona edge cases', () => {
   });
 });
 
-describe('mergeBestQuizScore — Best Score Rule', () => {
+describe('mergeBestQuizScore: Best Score Rule', () => {
   it('marks first completion as completed and records score', () => {
     const first = mergeBestQuizScore(undefined, 'i1', 60);
     assert.equal(first.isNewBest, true);

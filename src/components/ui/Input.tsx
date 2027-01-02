@@ -12,20 +12,20 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
     const inputId = id ?? generatedId;
 
     const inputClasses = [
-      'input-glass w-full px-3 text-[13px] leading-[1.45]',
+      'input-glass h-[44px] w-full px-3 text-[16px] leading-[1.45] md:h-[38px] md:text-[13px]',
       error ? 'input-glass-error' : '',
-      props.disabled ? 'opacity-45 cursor-not-allowed' : '',
+      props.disabled ? 'opacity-45' : '',
       className,
     ]
       .filter(Boolean)
       .join(' ');
 
     return (
-      <div className="flex flex-col gap-[8px]">
+      <div className="flex flex-col gap-2">
         {label ? (
           <label
             htmlFor={inputId}
-            className="text-[12px] font-medium leading-[1.35] text-[#F4F4F6]"
+            className="text-xs font-medium leading-[1.35] text-text-primary"
           >
             {label}
           </label>
@@ -39,11 +39,11 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
           {...props}
         />
         {error ? (
-          <p id={`${inputId}-desc`} className="text-[12px] leading-[1.35] text-[#EF4444]">
+          <p id={`${inputId}-desc`} className="text-xs leading-[1.35] text-status-incorrect-text">
             {error}
           </p>
         ) : helperText ? (
-          <p id={`${inputId}-desc`} className="text-[12px] leading-[1.35] text-[#71717A]">
+          <p id={`${inputId}-desc`} className="text-xs leading-[1.35] text-text-secondary">
             {helperText}
           </p>
         ) : null}

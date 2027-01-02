@@ -1,18 +1,123 @@
 <!doctype html>
-<html lang="en" class="dark">
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Graflow — Free UX-First English & Grammar Learning</title>
+    <title>Graflow: Free English Grammar Practice</title>
+    <meta
+      name="description"
+      content="Free English grammar lessons from A1 to C2 with 5-question recall quizzes and an estimated CEFR and TOEFL ITP reference score."
+    />
+    <meta name="robots" content="index,follow" />
+    <meta name="theme-color" content="#F5F5F5" />
+    <link rel="canonical" href="%SITE_URL%/" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Graflow" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:title" content="Graflow: Free English Grammar Practice" />
+    <meta
+      property="og:description"
+      content="Free English grammar lessons from A1 to C2 with 5-question recall quizzes and an estimated CEFR and TOEFL ITP reference score."
+    />
+    <meta property="og:url" content="%SITE_URL%/" />
+
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="Graflow: Free English Grammar Practice" />
+    <meta
+      name="twitter:description"
+      content="Free English grammar lessons from A1 to C2 with 5-question recall quizzes and an estimated CEFR and TOEFL ITP reference score."
+    />
+
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Space+Grotesk:wght@500;600;700&display=swap"
-      rel="stylesheet"
+      rel="preload"
+      as="style"
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap"
+      onload="this.onload=null;this.rel='stylesheet'"
     />
+    <noscript>
+      <link
+        rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap"
+      />
+    </noscript>
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebSite",
+        "name": "Graflow",
+        "url": "%SITE_URL%/",
+        "description": "Free English grammar lessons from A1 to C2 with 5-question recall quizzes and an estimated CEFR and TOEFL ITP reference score.",
+        "inLanguage": "en"
+      }
+    </script>
   </head>
-  <body class="bg-[#0F1115] text-[#F4F4F6] antialiased selection:bg-[#CB58DB]/30 selection:text-[#F4F4F6]">
-    <div id="root"></div>
+  <body>
+    <div id="root">
+      <main id="main-content">
+        <header>
+          <nav aria-label="Primary">
+            <a href="/">Graflow</a>
+            <a href="#why">Why Graflow</a>
+            <a href="#curriculum">Curriculum</a>
+            <a href="#scoring">Scoring</a>
+            <a href="/auth?mode=login">Login</a>
+            <a href="/auth?mode=signup">Start Free</a>
+          </nav>
+        </header>
+
+        <section>
+          <h1>Learn why English sentences work, not just what sounds right.</h1>
+          <p>
+            Thirteen free grammar modules from A1 to C2 for college students and self-learners. Read focused lessons, compare correct and incorrect sentence structure, complete 5-question recall quizzes, and track an estimated CEFR and TOEFL ITP reference score.
+          </p>
+          <p>
+            <a href="/auth?mode=signup">Start Learning for Free</a>
+            <a href="#curriculum">Browse 13 Modules</a>
+          </p>
+        </section>
+
+        <section id="why">
+          <h2>Built for two common grammar gaps</h2>
+          <p>No paywalls, no rigid lecture videos, and no scattered worksheets to sort through.</p>
+          <h3>You speak by ear, not by rules</h3>
+          <p>Jump straight into Intermediate or Advanced modules to close blind spots fast.</p>
+          <h3>Starting from scratch feels overwhelming</h3>
+          <p>Follow five short beginner lessons with daily tasks that keep momentum steady.</p>
+        </section>
+
+        <section id="curriculum">
+          <h2>Full 13-module curriculum</h2>
+          <ol>
+            <li>Parts of Speech &amp; Basic Word Order</li>
+            <li>The "To Be" Verb &amp; Pronouns</li>
+            <li>Present Simple vs. Present Continuous</li>
+            <li>Past Simple (Regular &amp; Irregular Verbs)</li>
+            <li>Articles &amp; Core Prepositions</li>
+            <li>Present Perfect vs. Past Simple</li>
+            <li>Subject-Verb Agreement</li>
+            <li>Modals of Necessity, Advice &amp; Possibility</li>
+            <li>Conditionals (Zero, First &amp; Second)</li>
+            <li>Active vs. Passive Voice</li>
+            <li>Relative Clauses &amp; Sentence Combining</li>
+            <li>Third &amp; Mixed Conditionals</li>
+            <li>Parallel Structure &amp; Modifiers</li>
+          </ol>
+        </section>
+
+        <section id="scoring">
+          <h2>Transparent CEFR &amp; TOEFL ITP reference scoring</h2>
+          <p>
+            Every completed mini quiz contributes your best score weighted by difficulty (Beginner 1.0, Intermediate 1.5, Advanced 2.0). Retaking a quiz only overwrites your record when you beat your previous best.
+          </p>
+          <p>Disclaimer: CEFR levels and TOEFL ITP score ranges displayed in Graflow are estimated references for self-learning, not official certifications.</p>
+        </section>
+      </main>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

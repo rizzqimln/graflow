@@ -21,15 +21,15 @@ export function SkeletonCard() {
     <div
       role="status"
       aria-label="Loading content"
-      className="glass-card flex flex-col gap-[12px] p-[18px]"
+      className="glass-card flex flex-col gap-3 p-4"
     >
       <div className="flex items-center justify-between gap-2">
-        <Skeleton className="h-[14px] w-1/3" />
-        <Skeleton className="h-[20px] w-[52px]" />
+        <Skeleton className="h-3.5 w-1/3" />
+        <Skeleton className="h-5 w-[52px]" />
       </div>
-      <Skeleton className="h-[12px] w-full" />
-      <Skeleton className="h-[12px] w-4/5" />
-      <Skeleton className="mt-1 h-[6px] w-full" />
+      <Skeleton className="h-3 w-full" />
+      <Skeleton className="h-3 w-4/5" />
+      <Skeleton className="mt-1 h-1.5 w-full" />
       <span className="sr-only">Loading...</span>
     </div>
   );

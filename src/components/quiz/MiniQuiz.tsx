@@ -1,10 +1,13 @@
 import { useState } from 'react';
 import { ArrowRight, CheckCircle2, RotateCcw, XCircle } from 'lucide-react';
+import { formatCopy, localizeTaskTitle, useLanguage } from '../../lib/i18n';
 import type { ProficiencyResult, QuizQuestion } from '../../types/curriculum';
 import { Button } from '../ui/Button';
 import { EmptyState } from '../ui/EmptyState';
 import { GlassCard } from '../ui/GlassCard';
-import { ProgressBar, RankBadge } from '../ui/RankBadge';
+import { InlineAlert } from '../ui/InlineAlert';
+import { ProgressBar } from '../ui/ProgressBar';
+import { RankBadge } from '../ui/RankBadge';
 import { Skeleton } from '../ui/Skeleton';
 
 export interface MiniQuizProps {
@@ -28,6 +31,7 @@ export function MiniQuiz({
   onBackToDashboard,
   onNextCourse,
 }: MiniQuizProps) {
+  const { copy } = useLanguage();
   const [currentIndex, setCurrentIndex] = useState(0);
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
   const [correctCount, setCorrectCount] = useState(0);
@@ -67,9 +71,7 @@ export function MiniQuiz({
         ...result,
       });
     } catch (err) {
-      setSaveError(
-        err instanceof Error ? err.message : 'Could not save your quiz score. Please try again.'
-      );
+      setSaveError(err instanceof Error ? err.message : copy.quiz.saveError);
     } finally {
       setIsSaving(false);
     }
@@ -77,7 +79,7 @@ export function MiniQuiz({
 
   const handleNext = () => {
     if (!hasAnswered) {
-      setUnansweredError('Please select an answer before continuing.');
+      setUnansweredError(copy.quiz.selectError);
       return;
     }
     setUnansweredError(null);
@@ -104,15 +106,15 @@ export function MiniQuiz({
 
   if (isSaving) {
     return (
-      <GlassCard role="status" aria-label="Saving quiz score" className="flex flex-col gap-[16px]">
+      <GlassCard role="status" aria-label={copy.quiz.savingLabel} className="flex flex-col gap-4">
         <Skeleton className="h-[18px] w-[140px]" />
-        <Skeleton className="h-[28px] w-2/3" />
+        <Skeleton className="h-7 w-2/3" />
         <Skeleton className="h-[72px] w-full" />
-        <div className="flex gap-[8px]">
+        <div className="flex gap-2">
           <Skeleton className="h-[38px] w-[140px]" />
           <Skeleton className="h-[38px] w-[140px]" />
         </div>
-        <span className="sr-only">Saving quiz score and recalculating rank...</span>
+        <span className="sr-only">{copy.quiz.savingText}</span>
       </GlassCard>
     );
   }
@@ -120,83 +122,90 @@ export function MiniQuiz({
   if (saveError) {
     const percentage = Math.round((correctCount / questions.length) * 100);
     return (
-      <GlassCard className="flex flex-col gap-[14px] border-[#EF4444]/40 bg-[#EF4444]/10">
-        <p role="alert" className="text-[13px] leading-[1.45] text-[#FCA5A5]">
-          {saveError}
-        </p>
-        <div className="flex flex-col gap-[8px] sm:flex-row">
-          <Button variant="primary" onClick={() => void submitQuizScore(percentage)}>
-            Retry Save
-          </Button>
-          <Button variant="default" onClick={onBackToDashboard}>
-            Back to Dashboard
-          </Button>
-        </div>
+      <GlassCard className="flex flex-col gap-3.5">
+        <InlineAlert tone="error">
+          <p>{saveError}</p>
+          <div className="mt-3 flex flex-col gap-2 sm:flex-row">
+            <Button variant="primary" onClick={() => void submitQuizScore(percentage)} className="w-full sm:w-auto">
+              {copy.quiz.retrySave}
+            </Button>
+            <Button variant="default" onClick={onBackToDashboard} className="w-full sm:w-auto">
+              {copy.quiz.backToDashboard}
+            </Button>
+          </div>
+        </InlineAlert>
       </GlassCard>
     );
   }
 
   if (summary) {
     return (
-      <GlassCard className="flex flex-col gap-[18px]">
-        <div className="flex flex-col gap-[6px]">
-          <span className="font-mono text-[12px] font-semibold text-[#CB58DB]">
-            QUIZ SUMMARY
+      <GlassCard className="flex flex-col gap-4">
+        <div className="flex flex-col gap-1.5">
+          <span className="font-mono text-xs font-semibold text-accent-text">
+            {copy.quiz.summary}
           </span>
-          <h2 className="text-[20px] font-semibold text-[#F4F4F6]">
-            You scored{' '}
-            <span className="font-mono text-[#CB58DB]">{summary.score}%</span> ({correctCount}/
-            {questions.length} correct)
+          <h2 className="text-xl font-semibold text-text-primary">
+            {copy.quiz.scored}{' '}
+            <span className="font-mono text-accent-text">{summary.score}%</span>{' '}
+            {formatCopy(copy.quiz.correctCount, {
+              correct: correctCount,
+              total: questions.length,
+            })}
           </h2>
-          <p className="text-[13px] text-[#A1A1AA]">
+          <p className="text-[13px] text-text-secondary">
             {summary.isNewBest
-              ? 'New personal best recorded! Your estimated English rank has been recalculated.'
-              : `Your previous best score of ${summary.bestScore}% is kept unchanged.`}
+              ? copy.quiz.newBest
+              : formatCopy(copy.quiz.keptBest, { score: summary.bestScore })}
           </p>
         </div>
 
-        <div className="flex flex-col gap-[8px] rounded-[6px] border border-white/10 bg-[#0F1115]/45 p-[14px]">
-          <span className="text-[12px] font-medium text-[#A1A1AA]">
-            Updated Estimated Rank
+        <div className="flex flex-col gap-2 rounded-[6px] border border-border-subtle bg-glass-surface p-3.5">
+          <span className="text-xs font-medium text-text-secondary">
+            {copy.quiz.updatedRank}
           </span>
           <RankBadge
             cefr={summary.updatedProficiency.cefr}
             toeflRange={summary.updatedProficiency.toeflRange}
           />
-          <p className="text-[11px] leading-[1.35] text-[#71717A]">
-            Estimated reference for self-learning, not an official certification.
+          <p className="text-xs leading-[1.35] text-text-secondary">
+            {copy.quiz.estimatedNote}
           </p>
         </div>
 
         {summary.completedTaskTitles && summary.completedTaskTitles.length > 0 ? (
-          <div className="flex flex-col gap-[6px] rounded-[6px] border border-[#22C55E]/30 bg-[#22C55E]/10 p-[12px]">
-            <span className="font-mono text-[11px] font-semibold text-[#22C55E]">
-              DAILY TASKS UPDATED
+          <InlineAlert tone="success" role="status" className="flex flex-col gap-1.5">
+            <span className="text-xs font-semibold text-status-correct">
+              {copy.quiz.tasksUpdated}
             </span>
-            <ul className="flex flex-col gap-[4px]">
+            <ul className="flex flex-col gap-1">
               {summary.completedTaskTitles.map((title) => (
-                <li key={title} className="flex items-center gap-[6px] text-[13px] text-[#F4F4F6]">
-                  <CheckCircle2 className="h-[14px] w-[14px] shrink-0 text-[#22C55E]" />
-                  <span>{title}</span>
+                <li key={title} className="flex items-center gap-1.5 text-[13px] text-text-primary">
+                  <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-status-correct" aria-hidden="true" />
+                  <span>{localizeTaskTitle(copy, title)}</span>
                 </li>
               ))}
             </ul>
-          </div>
+          </InlineAlert>
         ) : null}
 
-        <div className="flex flex-col gap-[8px] sm:flex-row">
+        <div className="flex flex-col gap-2 sm:flex-row">
           {hasNextCourse ? (
             <Button variant="primary" onClick={onNextCourse} className="w-full sm:w-auto">
-              <span>Next Lesson</span>
-              <ArrowRight className="h-[14px] w-[14px]" />
+              <span>{copy.quiz.nextLesson}</span>
+              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
             </Button>
           ) : null}
-          <Button variant={hasNextCourse ? 'default' : 'primary'} onClick={onBackToDashboard} className="w-full sm:w-auto">
-            Back to Dashboard
+          <Button
+            variant={hasNextCourse ? 'default' : 'primary'}
+            onClick={onBackToDashboard}
+            className="w-full sm:w-auto"
+          >
+            {copy.quiz.backToDashboard}
           </Button>
           <Button variant="default" onClick={handleRetake} className="w-full sm:w-auto">
-            <RotateCcw className="h-[14px] w-[14px]" />
-            <span>Retake Quiz</span>
+            <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>{copy.quiz.retake}</span>
           </Button>
         </div>
       </GlassCard>
@@ -206,44 +215,52 @@ export function MiniQuiz({
   if (!currentQuestion) {
     return (
       <EmptyState
-        title="No quiz questions available"
-        description="This lesson does not have recall questions yet. Return to the dashboard to explore other grammar modules."
-        ctaLabel="Back to Dashboard"
+        headingLevel="h2"
+        title={copy.quiz.noQuestionsTitle}
+        description={copy.quiz.noQuestionsDescription}
+        ctaLabel={copy.quiz.backToDashboardCta}
         onCtaClick={onBackToDashboard}
       />
     );
   }
 
   return (
-    <GlassCard className="flex flex-col gap-[18px]">
-      <div className="flex flex-col gap-[8px]">
-        <div className="flex flex-wrap items-center justify-between gap-[8px] text-[12px]">
-          <span className="font-mono font-semibold text-[#CB58DB]">
-            QUESTION {currentIndex + 1} OF {questions.length}
+    <GlassCard className="flex flex-col gap-4">
+      <div className="flex flex-col gap-2">
+        <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+          <span className="text-xs font-semibold text-accent-text">
+            {formatCopy(copy.quiz.questionOf, {
+              current: currentIndex + 1,
+              total: questions.length,
+            })}
           </span>
-          <span className="font-mono text-[#A1A1AA]">{correctCount} correct</span>
+          <span className="font-mono text-text-secondary">
+            {formatCopy(copy.quiz.correctSoFar, { count: correctCount })}
+          </span>
         </div>
-        <ProgressBar value={((currentIndex + (hasAnswered ? 1 : 0)) / questions.length) * 100} />
+        <ProgressBar
+          value={((currentIndex + (hasAnswered ? 1 : 0)) / questions.length) * 100}
+        />
       </div>
 
-      <h3 className="text-[16px] font-semibold leading-[1.4] text-[#F4F4F6]">
+      <h2 className="text-base font-semibold leading-[1.4] text-text-primary">
         {currentQuestion.prompt}
-      </h3>
+      </h2>
 
-      <div className="flex flex-col gap-[8px]">
+      <div className="flex flex-col gap-2">
         {currentQuestion.options.map((option, optionIndex) => {
           const isSelected = selectedIndex === optionIndex;
           const isCorrectOption = optionIndex === currentQuestion.correctIndex;
 
           let stateClass =
-            'border-white/10 bg-[#363636]/35 text-[#F4F4F6] hover:border-white/25 hover:bg-[#363636]/55';
+            'border-border-subtle bg-glass-surface text-text-primary hover:border-border-strong hover:bg-glass-surface-hover';
           if (hasAnswered) {
             if (isCorrectOption) {
-              stateClass = 'border-[#22C55E]/60 bg-[#22C55E]/15 text-[#F4F4F6]';
+              stateClass = 'border-status-correct/60 bg-status-correct/15 text-text-primary';
             } else if (isSelected) {
-              stateClass = 'border-[#EF4444]/60 bg-[#EF4444]/15 text-[#F4F4F6]';
+              stateClass = 'border-status-incorrect/60 bg-status-incorrect/15 text-text-primary';
             } else {
-              stateClass = 'border-white/10 bg-[#363636]/20 text-[#71717A]';
+              stateClass = 'border-border-subtle bg-surface-third/5 text-text-secondary';
             }
           }
 
@@ -251,65 +268,59 @@ export function MiniQuiz({
             <button
               key={option}
               type="button"
+              aria-pressed={isSelected}
               disabled={hasAnswered}
               onClick={() => handleSelectOption(optionIndex)}
               className={[
-                'flex min-h-[42px] w-full items-center justify-between gap-[10px] rounded-[6px] border px-[12px] py-[8px] text-left text-[13px] font-medium transition-colors',
-                'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#CB58DB]/40',
-                hasAnswered ? 'cursor-default' : 'cursor-pointer',
+                'flex min-h-[44px] w-full items-center justify-between gap-2.5 rounded-[6px] border px-3 py-2 text-left text-[13px] font-medium transition-colors',
                 stateClass,
               ].join(' ')}
             >
               <span>{option}</span>
               {hasAnswered && isCorrectOption ? (
-                <CheckCircle2 className="h-[16px] w-[16px] shrink-0 text-[#22C55E]" />
+                <CheckCircle2 className="h-4 w-4 shrink-0 text-status-correct" aria-hidden="true" />
               ) : hasAnswered && isSelected ? (
-                <XCircle className="h-[16px] w-[16px] shrink-0 text-[#EF4444]" />
+                <XCircle className="h-4 w-4 shrink-0 text-status-incorrect-text" aria-hidden="true" />
               ) : null}
             </button>
           );
         })}
       </div>
 
-      {unansweredError ? (
-        <div
-          role="alert"
-          className="rounded-[6px] border border-[#EF4444]/40 bg-[#EF4444]/10 px-[12px] py-[10px] text-[12px] leading-[1.4] text-[#FCA5A5]"
-        >
-          {unansweredError}
-        </div>
-      ) : null}
+      {unansweredError ? <InlineAlert tone="error">{unansweredError}</InlineAlert> : null}
 
       {hasAnswered ? (
-        <div
-          className={`flex flex-col gap-[10px] rounded-[6px] border p-[12px] ${
-            isCorrect
-              ? 'border-[#22C55E]/35 bg-[#22C55E]/10'
-              : 'border-[#EF4444]/35 bg-[#EF4444]/10'
-          }`}
+        <InlineAlert
+          tone={isCorrect ? 'success' : 'error'}
+          role="status"
+          className="flex flex-col gap-2.5"
         >
-          <div className="flex flex-col gap-[2px]">
+          <div className="flex flex-col gap-0.5">
             <span
-              className={`font-mono text-[11px] font-semibold ${
-                isCorrect ? 'text-[#22C55E]' : 'text-[#EF4444]'
+              className={`font-mono text-xs font-semibold ${
+                isCorrect ? 'text-status-correct' : 'text-status-incorrect-text'
               }`}
             >
-              {isCorrect ? 'CORRECT' : 'NOT QUITE'}
+              {isCorrect ? copy.lesson.correct : copy.quiz.notQuite}
             </span>
-            <p className="text-[13px] leading-[1.45] text-[#F4F4F6]">
+            <p className="text-[13px] leading-[1.45] text-text-primary">
               {currentQuestion.explanation}
             </p>
           </div>
           <Button variant="primary" onClick={handleNext} className="w-full sm:w-auto sm:self-end">
-            <span>{currentIndex + 1 >= questions.length ? 'View Score Summary' : 'Next Question'}</span>
-            <ArrowRight className="h-[14px] w-[14px]" />
+            <span>
+              {currentIndex + 1 >= questions.length ? copy.quiz.viewSummary : copy.quiz.nextQuestion}
+            </span>
+            <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
           </Button>
-        </div>
+        </InlineAlert>
       ) : (
         <div className="flex justify-end">
           <Button variant="default" onClick={handleNext} className="w-full sm:w-auto">
-            <span>{currentIndex + 1 >= questions.length ? 'View Score Summary' : 'Next Question'}</span>
-            <ArrowRight className="h-[14px] w-[14px]" />
+            <span>
+              {currentIndex + 1 >= questions.length ? copy.quiz.viewSummary : copy.quiz.nextQuestion}
+            </span>
+            <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
           </Button>
         </div>
       )}

@@ -1,55 +1,96 @@
-import { type FormEvent, useState } from 'react';
-import { ArrowLeft } from 'lucide-react';
+import { type FormEvent, type MouseEvent, useEffect, useState } from 'react';
+import { ArrowLeft, CheckCircle2, Mail } from 'lucide-react';
 import { Button } from '../components/ui/Button';
 import { GlassCard } from '../components/ui/GlassCard';
+import { InlineAlert } from '../components/ui/InlineAlert';
 import { Input } from '../components/ui/Input';
+import { SegmentedControl } from '../components/ui/SegmentedControl';
 import { Skeleton } from '../components/ui/Skeleton';
+import { TOTAL_MODULES } from '../lib/curriculumCatalog';
+import { formatCopy, useLanguage } from '../lib/i18n';
+import type { AuthMode } from '../lib/router';
 import { isSupabaseConfigured, supabase } from '../lib/supabase';
 
-export type AuthMode = 'login' | 'signup';
+export type { AuthMode };
 
 export interface AuthPageProps {
   initialMode?: AuthMode;
+  hasSession?: boolean;
   onSuccess: () => void;
   onBack: () => void;
 }
+
+type AuthView = AuthMode | 'confirm';
 
 interface FieldErrors {
   fullName?: string;
   email?: string;
   password?: string;
+  confirmPassword?: string;
 }
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-export function AuthPage({ initialMode = 'signup', onSuccess, onBack }: AuthPageProps) {
-  const [mode, setMode] = useState<AuthMode>(initialMode);
+function authRedirectUrl(mode: 'login' | 'reset'): string {
+  return `${window.location.origin}/auth?mode=${mode}`;
+}
+
+function isEmailNotConfirmed(error: { message: string; code?: string }): boolean {
+  return error.code === 'email_not_confirmed' || /email not confirmed/i.test(error.message);
+}
+
+export function AuthPage({
+  initialMode = 'signup',
+  hasSession = false,
+  onSuccess,
+  onBack,
+}: AuthPageProps) {
+  const { copy } = useLanguage();
+  const [mode, setMode] = useState<AuthView>(initialMode);
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
+  const [pendingEmail, setPendingEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
   const [errors, setErrors] = useState<FieldErrors>({});
   const [formError, setFormError] = useState<string | null>(null);
   const [infoMessage, setInfoMessage] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isResending, setIsResending] = useState(false);
 
-  const switchMode = (nextMode: AuthMode) => {
+  useEffect(() => {
+    setMode(initialMode);
+  }, [initialMode]);
+
+  const switchMode = (nextMode: AuthView) => {
     setMode(nextMode);
     setErrors({});
     setFormError(null);
     setInfoMessage(null);
   };
 
+  const handleBackClick = (event: MouseEvent<HTMLAnchorElement>) => {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) {
+      return;
+    }
+    event.preventDefault();
+    onBack();
+  };
+
   const validate = (): boolean => {
     const nextErrors: FieldErrors = {};
 
     if (mode === 'signup' && fullName.trim().length < 2) {
-      nextErrors.fullName = 'Please enter your full name (at least 2 characters).';
+      nextErrors.fullName = copy.auth.fullNameError;
     }
-    if (!EMAIL_PATTERN.test(email.trim())) {
-      nextErrors.email = 'Please enter a valid email address.';
+    if (mode !== 'reset' && !EMAIL_PATTERN.test(email.trim())) {
+      nextErrors.email = copy.auth.emailError;
     }
-    if (password.length < 8) {
-      nextErrors.password = 'Password must be at least 8 characters.';
+    if (mode !== 'forgot' && password.length < 8) {
+      nextErrors.password = copy.auth.passwordError;
+    }
+    if (mode === 'reset' && password !== confirmPassword) {
+      nextErrors.confirmPassword = copy.auth.confirmPasswordError;
     }
 
     setErrors(nextErrors);
@@ -61,14 +102,12 @@ export function AuthPage({ initialMode = 'signup', onSuccess, onBack }: AuthPage
     setFormError(null);
     setInfoMessage(null);
 
-    if (!validate()) {
+    if (mode === 'confirm' || !validate()) {
       return;
     }
 
     if (!supabase || !isSupabaseConfigured) {
-      setFormError(
-        'Supabase is not configured. Copy .env.example to .env and add your VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY.'
-      );
+      setFormError(copy.auth.supabaseMissing);
       return;
     }
 
@@ -84,6 +123,7 @@ export function AuthPage({ initialMode = 'signup', onSuccess, onBack }: AuthPage
             data: {
               full_name: fullName.trim(),
             },
+            emailRedirectTo: authRedirectUrl('login'),
           },
         });
 
@@ -93,19 +133,36 @@ export function AuthPage({ initialMode = 'signup', onSuccess, onBack }: AuthPage
         }
 
         if (!data.session) {
-          setInfoMessage(
-            'Account created! Please check your email to confirm your address before logging in.'
-          );
-          setMode('login');
+          setPendingEmail(normalizedEmail);
           setPassword('');
+          setConfirmPassword('');
+          setMode('confirm');
           return;
         }
 
         onSuccess();
-      } else {
+      } else if (mode === 'login') {
         const { error } = await supabase.auth.signInWithPassword({
           email: normalizedEmail,
           password,
+        });
+
+        if (error) {
+          if (isEmailNotConfirmed(error)) {
+            setPendingEmail(normalizedEmail);
+            setPassword('');
+            setMode('confirm');
+            setFormError(copy.auth.confirmNeeded);
+            return;
+          }
+          setFormError(error.message);
+          return;
+        }
+
+        onSuccess();
+      } else if (mode === 'forgot') {
+        const { error } = await supabase.auth.resetPasswordForEmail(normalizedEmail, {
+          redirectTo: authRedirectUrl('reset'),
         });
 
         if (error) {
@@ -113,131 +170,310 @@ export function AuthPage({ initialMode = 'signup', onSuccess, onBack }: AuthPage
           return;
         }
 
+        setInfoMessage(copy.auth.forgotSent);
+      } else {
+        const { error } = await supabase.auth.updateUser({ password });
+
+        if (error) {
+          setFormError(error.message);
+          return;
+        }
+
+        setPassword('');
+        setConfirmPassword('');
         onSuccess();
       }
     } catch (err) {
-      setFormError(err instanceof Error ? err.message : 'Unable to authenticate right now.');
+      setFormError(err instanceof Error ? err.message : copy.auth.authError);
     } finally {
       setIsSubmitting(false);
     }
   };
 
-  return (
-    <div className="mx-auto flex w-full max-w-[420px] flex-col gap-[16px] py-[12px]">
-      <button
-        type="button"
-        onClick={onBack}
-        className="inline-flex min-h-[40px] w-fit items-center gap-[6px] rounded-[6px] px-[4px] text-[13px] font-medium text-[#A1A1AA] transition-colors hover:text-[#F4F4F6] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#CB58DB]/40 md:min-h-[34px]"
-      >
-        <ArrowLeft className="h-[14px] w-[14px]" />
-        <span>Back to home</span>
-      </button>
+  const handleResendConfirmation = async () => {
+    setFormError(null);
+    setInfoMessage(null);
 
-      <GlassCard className="flex flex-col gap-[18px]">
-        <div className="flex flex-col gap-[4px]">
-          <h1 className="text-[20px] font-semibold leading-[1.3] text-[#F4F4F6]">
-            {mode === 'signup' ? 'Create your free account' : 'Welcome back'}
-          </h1>
-          <p className="text-[13px] leading-[1.45] text-[#A1A1AA]">
-            {mode === 'signup'
-              ? 'Save your grammar progress and track your estimated CEFR rank.'
-              : 'Log in to continue your daily grammar lessons.'}
+    if (!supabase || !isSupabaseConfigured) {
+      setFormError(copy.auth.supabaseMissing);
+      return;
+    }
+
+    if (!pendingEmail) {
+      switchMode('login');
+      return;
+    }
+
+    setIsResending(true);
+    try {
+      const { error } = await supabase.auth.resend({
+        type: 'signup',
+        email: pendingEmail,
+        options: {
+          emailRedirectTo: authRedirectUrl('login'),
+        },
+      });
+
+      if (error) {
+        setFormError(copy.auth.resendError);
+        return;
+      }
+
+      setInfoMessage(copy.auth.resendSent);
+    } catch {
+      setFormError(copy.auth.resendError);
+    } finally {
+      setIsResending(false);
+    }
+  };
+
+  const heading =
+    mode === 'reset'
+      ? hasSession
+        ? { title: copy.auth.titleReset, subtitle: copy.auth.subtitleReset }
+        : { title: copy.auth.resetLinkInvalidTitle, subtitle: copy.auth.resetLinkInvalidBody }
+      : {
+          signup: { title: copy.auth.titleSignup, subtitle: copy.auth.subtitleSignup },
+          login: { title: copy.auth.titleLogin, subtitle: copy.auth.subtitleLogin },
+          forgot: { title: copy.auth.titleForgot, subtitle: copy.auth.subtitleForgot },
+          confirm: {
+            title: copy.auth.titleConfirm,
+            subtitle: formatCopy(copy.auth.subtitleConfirm, { email: pendingEmail }),
+          },
+        }[mode];
+
+  const submitLabel =
+    mode === 'signup'
+      ? copy.auth.submitSignup
+      : mode === 'login'
+        ? copy.auth.submitLogin
+        : mode === 'forgot'
+          ? copy.auth.submitForgot
+          : copy.auth.submitReset;
+
+  return (
+    <div className="grid grid-cols-1 items-start gap-6 py-2 lg:grid-cols-12 lg:gap-8">
+      <div className="mx-auto flex w-full max-w-[420px] flex-col gap-4 lg:order-2 lg:col-span-5 lg:justify-self-end">
+        <a
+          href="/"
+          onClick={handleBackClick}
+          className="inline-flex min-h-[44px] w-fit items-center gap-1.5 rounded-[6px] px-1 text-[13px] font-medium text-text-secondary transition-colors hover:text-text-primary md:min-h-[34px]"
+        >
+          <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+          <span>{copy.common.backToHome}</span>
+        </a>
+
+        <GlassCard className="flex flex-col gap-4">
+          <div className="flex flex-col gap-1">
+            <h1 className="text-xl font-semibold leading-[1.3] text-text-primary">
+              {heading.title}
+            </h1>
+            <p className="break-words text-[13px] leading-[1.45] text-text-secondary">
+              {heading.subtitle}
+            </p>
+          </div>
+
+          {mode === 'signup' || mode === 'login' ? (
+            <SegmentedControl
+              fullWidth
+              ariaLabel={copy.auth.accountMode}
+              options={[
+                { value: 'signup', label: copy.auth.signup },
+                { value: 'login', label: copy.auth.login },
+              ]}
+              value={mode}
+              onChange={switchMode}
+            />
+          ) : null}
+
+          {formError ? <InlineAlert tone="error">{formError}</InlineAlert> : null}
+
+          {infoMessage ? (
+            <InlineAlert tone="success" role="status">
+              {infoMessage}
+            </InlineAlert>
+          ) : null}
+
+          {mode === 'confirm' ? (
+            <div className="flex flex-col gap-3.5">
+              <div className="flex h-10 w-10 items-center justify-center rounded-[8px] border border-border-subtle bg-accent-action/20 text-accent-text">
+                <Mail className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
+              </div>
+              <ol className="flex flex-col gap-2">
+                {copy.auth.confirmSteps.map((step, index) => (
+                  <li
+                    key={step}
+                    className="flex items-start gap-2 text-[13px] leading-[1.45] text-text-primary"
+                  >
+                    <span className="mt-px flex h-5 w-5 shrink-0 items-center justify-center rounded-[6px] border border-border-subtle bg-accent-action/20 font-mono text-xs font-semibold text-accent-text">
+                      {index + 1}
+                    </span>
+                    <span>{step}</span>
+                  </li>
+                ))}
+              </ol>
+              <Button
+                variant="primary"
+                fullWidth
+                onClick={() => void handleResendConfirmation()}
+                disabled={isResending}
+              >
+                {isResending ? copy.auth.resending : copy.auth.resendConfirmation}
+              </Button>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <button
+                  type="button"
+                  onClick={() => switchMode('login')}
+                  className="inline-flex min-h-[44px] items-center rounded-[6px] px-1 text-[13px] font-medium text-accent-text hover:underline md:min-h-[34px]"
+                >
+                  {copy.auth.backToLogin}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => switchMode('signup')}
+                  className="inline-flex min-h-[44px] items-center rounded-[6px] px-1 text-xs font-medium text-text-secondary hover:text-text-primary md:min-h-[34px]"
+                >
+                  {copy.auth.useDifferentEmail}
+                </button>
+              </div>
+            </div>
+          ) : mode === 'reset' && !hasSession ? (
+            <div className="flex flex-col gap-3">
+              <Button variant="primary" fullWidth onClick={() => switchMode('forgot')}>
+                {copy.auth.requestNewLink}
+              </Button>
+              <button
+                type="button"
+                onClick={() => switchMode('login')}
+                className="inline-flex min-h-[44px] w-fit items-center self-center rounded-[6px] px-1 text-xs font-medium text-text-secondary hover:text-text-primary md:min-h-[34px]"
+              >
+                {copy.auth.backToLogin}
+              </button>
+            </div>
+          ) : isSubmitting ? (
+            <div
+              role="status"
+              aria-label={copy.auth.signingIn}
+              className="flex flex-col gap-3 py-2"
+            >
+              <Skeleton className="h-[44px] w-full" />
+              <Skeleton className="h-[44px] w-full" />
+              <Skeleton className="h-[44px] w-full" />
+              <span className="sr-only">{copy.auth.authenticating}</span>
+            </div>
+          ) : (
+            <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-3.5">
+              {mode === 'signup' ? (
+                <Input
+                  label={copy.auth.fullName}
+                  placeholder={copy.auth.fullNamePlaceholder}
+                  autoComplete="name"
+                  value={fullName}
+                  onChange={(event) => setFullName(event.target.value)}
+                  error={errors.fullName}
+                />
+              ) : null}
+
+              {mode !== 'reset' ? (
+                <Input
+                  label={copy.auth.email}
+                  type="email"
+                  placeholder={copy.auth.emailPlaceholder}
+                  autoComplete="email"
+                  value={email}
+                  onChange={(event) => setEmail(event.target.value)}
+                  error={errors.email}
+                />
+              ) : null}
+
+              {mode === 'reset' ? (
+                <>
+                  <Input
+                    label={copy.auth.newPassword}
+                    type="password"
+                    placeholder={copy.auth.passwordPlaceholder}
+                    autoComplete="new-password"
+                    value={password}
+                    onChange={(event) => setPassword(event.target.value)}
+                    error={errors.password}
+                  />
+                  <Input
+                    label={copy.auth.confirmPassword}
+                    type="password"
+                    autoComplete="new-password"
+                    value={confirmPassword}
+                    onChange={(event) => setConfirmPassword(event.target.value)}
+                    error={errors.confirmPassword}
+                  />
+                </>
+              ) : mode === 'forgot' ? null : (
+                <>
+                  <Input
+                    label={copy.auth.password}
+                    type="password"
+                    placeholder={copy.auth.passwordPlaceholder}
+                    autoComplete={mode === 'signup' ? 'new-password' : 'current-password'}
+                    value={password}
+                    onChange={(event) => setPassword(event.target.value)}
+                    error={errors.password}
+                  />
+                  {mode === 'login' ? (
+                    <button
+                      type="button"
+                      onClick={() => switchMode('forgot')}
+                      className="inline-flex min-h-[44px] w-fit items-center self-end rounded-[6px] px-1 text-xs font-medium text-accent-text hover:underline md:min-h-[34px]"
+                    >
+                      {copy.auth.forgotPassword}
+                    </button>
+                  ) : null}
+                </>
+              )}
+
+              <Button type="submit" variant="primary" fullWidth>
+                {submitLabel}
+              </Button>
+
+              {mode === 'forgot' || mode === 'reset' ? (
+                <button
+                  type="button"
+                  onClick={() => switchMode('login')}
+                  className="inline-flex min-h-[44px] w-fit items-center self-center rounded-[6px] px-1 text-xs font-medium text-text-secondary hover:text-text-primary md:min-h-[34px]"
+                >
+                  {copy.auth.backToLogin}
+                </button>
+              ) : null}
+            </form>
+          )}
+
+          {mode === 'signup' || mode === 'login' ? (
+            <p className="text-center text-xs leading-[1.4] text-text-secondary">
+              {copy.auth.authNote}
+            </p>
+          ) : null}
+        </GlassCard>
+      </div>
+
+      <GlassCard className="flex flex-col gap-4 lg:order-1 lg:col-span-7 lg:p-6">
+        <div className="flex flex-col gap-2">
+          <h2 className="max-w-[520px] text-2xl font-semibold leading-[1.25] tracking-tight text-text-primary">
+            {copy.auth.studyTitle}
+          </h2>
+          <p className="max-w-[520px] text-sm leading-[1.6] text-text-secondary">
+            {copy.auth.studyBody}
           </p>
         </div>
 
-        <div className="grid grid-cols-2 gap-[8px] rounded-[6px] border border-white/10 bg-[#0F1115]/60 p-[4px]">
-          <button
-            type="button"
-            onClick={() => switchMode('signup')}
-            className={[
-              'min-h-[40px] rounded-[6px] text-[13px] font-medium transition-colors md:min-h-[34px]',
-              mode === 'signup'
-                ? 'border border-[#CB58DB]/50 bg-[#CB58DB]/22 text-[#F4F4F6]'
-                : 'text-[#A1A1AA] hover:text-[#F4F4F6]',
-            ].join(' ')}
-          >
-            Sign Up
-          </button>
-          <button
-            type="button"
-            onClick={() => switchMode('login')}
-            className={[
-              'min-h-[40px] rounded-[6px] text-[13px] font-medium transition-colors md:min-h-[34px]',
-              mode === 'login'
-                ? 'border border-[#CB58DB]/50 bg-[#CB58DB]/22 text-[#F4F4F6]'
-                : 'text-[#A1A1AA] hover:text-[#F4F4F6]',
-            ].join(' ')}
-          >
-            Login
-          </button>
-        </div>
+        <ul className="flex flex-col gap-2.5">
+          {copy.auth.studyPoints.map((point) => (
+            <li key={point} className="flex items-start gap-2 text-sm text-text-primary">
+              <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-status-correct" aria-hidden="true" />
+              <span>{formatCopy(point, { count: TOTAL_MODULES })}</span>
+            </li>
+          ))}
+        </ul>
 
-        {formError ? (
-          <div
-            role="alert"
-            className="rounded-[6px] border border-[#EF4444]/40 bg-[#EF4444]/10 px-[12px] py-[10px] text-[12px] leading-[1.4] text-[#FCA5A5]"
-          >
-            {formError}
-          </div>
-        ) : null}
-
-        {infoMessage ? (
-          <div
-            role="status"
-            className="rounded-[6px] border border-[#22C55E]/40 bg-[#22C55E]/10 px-[12px] py-[10px] text-[12px] leading-[1.4] text-[#86EFAC]"
-          >
-            {infoMessage}
-          </div>
-        ) : null}
-
-        {isSubmitting ? (
-          <div role="status" aria-label="Signing in" className="flex flex-col gap-[12px] py-[8px]">
-            <Skeleton className="h-[38px] w-full" />
-            <Skeleton className="h-[38px] w-full" />
-            <Skeleton className="h-[38px] w-full" />
-            <span className="sr-only">Authenticating...</span>
-          </div>
-        ) : (
-          <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-[14px]">
-            {mode === 'signup' ? (
-              <Input
-                label="Full name"
-                placeholder="Rahma Sari"
-                autoComplete="name"
-                value={fullName}
-                onChange={(e) => setFullName(e.target.value)}
-                error={errors.fullName}
-              />
-            ) : null}
-
-            <Input
-              label="Email address"
-              type="email"
-              placeholder="fajar@university.ac.id"
-              autoComplete="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              error={errors.email}
-            />
-
-            <Input
-              label="Password"
-              type="password"
-              placeholder="At least 8 characters"
-              autoComplete={mode === 'signup' ? 'new-password' : 'current-password'}
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              error={errors.password}
-            />
-
-            <Button type="submit" variant="primary" fullWidth>
-              {mode === 'signup' ? 'Start Learning for Free' : 'Login to Dashboard'}
-            </Button>
-          </form>
-        )}
-
-        <p className="text-center text-[11px] leading-[1.35] text-[#71717A]">
-          Secured with Supabase Auth. Your progress is saved to your private account.
+        <p className="text-xs leading-[1.5] text-text-secondary">
+          {copy.auth.disclaimer}
         </p>
       </GlassCard>
     </div>

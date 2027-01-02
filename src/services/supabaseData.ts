@@ -1,3 +1,4 @@
+import { normalizeCourseSection } from '../lib/curriculumCatalog';
 import { calculateProficiency, mergeBestQuizScore } from '../lib/proficiency';
 import { requireSupabaseClient } from '../lib/supabase';
 import type {
@@ -30,9 +31,11 @@ function getTodayIsoDate(): string {
 function mapCourseRow(row: CourseRow): Course {
   return {
     id: row.id,
+    slug: row.slug,
     order: row.sort_order,
     title: row.title,
     description: row.description,
+    section: normalizeCourseSection(row.section),
     difficulty_level: row.difficulty_level,
     difficulty_weight: Number(row.difficulty_weight),
     cefr_band: row.cefr_band,
@@ -292,7 +295,7 @@ export async function ensureDefaultDailyTasks(
       [
         {
           user_id: userId,
-          title: 'Complete 1 grammar lesson',
+          title: 'Complete 1 English lesson',
           description: 'Read a bite-sized module and finish its end-of-lesson mini quiz.',
           is_completed: false,
           reminder_time: reminderTime,
