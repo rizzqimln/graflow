@@ -7,7 +7,8 @@ import { Input } from '../components/ui/Input';
 import { SegmentedControl } from '../components/ui/SegmentedControl';
 import { Skeleton } from '../components/ui/Skeleton';
 import { TOTAL_MODULES } from '../lib/curriculumCatalog';
-import { formatCopy, useLanguage } from '../lib/i18n';
+import { useLanguage } from '../lib/i18nContext';
+import { formatCopy } from '../lib/i18nHelpers';
 import type { AuthMode } from '../lib/router';
 import { isSupabaseConfigured, supabase } from '../lib/supabase';
 
@@ -37,6 +38,28 @@ function authRedirectUrl(mode: 'login' | 'reset'): string {
 
 function isEmailNotConfirmed(error: { message: string; code?: string }): boolean {
   return error.code === 'email_not_confirmed' || /email not confirmed/i.test(error.message);
+}
+
+function getAuthErrorMessage(error: { message: string; code?: string; status?: number }, copy: ReturnType<typeof useLanguage>['copy']) {
+  const message = error.message.toLowerCase();
+  const code = error.code?.toLowerCase();
+
+  if (code === 'invalid_credentials' || /invalid login credentials|invalid credentials/.test(message)) {
+    return copy.auth.invalidCredentials;
+  }
+  if (code === 'user_already_exists' || /already registered|user already exists/.test(message)) {
+    return copy.auth.emailAlreadyRegistered;
+  }
+  if (code === 'email_address_invalid' || /invalid email/.test(message)) {
+    return copy.auth.emailError;
+  }
+  if (code === 'weak_password' || /password.*(weak|requirements)/.test(message)) {
+    return copy.auth.passwordRequirements;
+  }
+  if (error.status === 429 || /rate.?limit|too many requests/.test(message)) {
+    return copy.auth.tooManyRequests;
+  }
+  return copy.auth.authError;
 }
 
 export function AuthPage({
@@ -128,7 +151,7 @@ export function AuthPage({
         });
 
         if (error) {
-          setFormError(error.message);
+          setFormError(getAuthErrorMessage(error, copy));
           return;
         }
 
@@ -155,7 +178,7 @@ export function AuthPage({
             setFormError(copy.auth.confirmNeeded);
             return;
           }
-          setFormError(error.message);
+          setFormError(getAuthErrorMessage(error, copy));
           return;
         }
 
@@ -166,7 +189,7 @@ export function AuthPage({
         });
 
         if (error) {
-          setFormError(error.message);
+          setFormError(getAuthErrorMessage(error, copy));
           return;
         }
 
@@ -175,7 +198,7 @@ export function AuthPage({
         const { error } = await supabase.auth.updateUser({ password });
 
         if (error) {
-          setFormError(error.message);
+          setFormError(getAuthErrorMessage(error, copy));
           return;
         }
 
@@ -184,7 +207,7 @@ export function AuthPage({
         onSuccess();
       }
     } catch (err) {
-      setFormError(err instanceof Error ? err.message : copy.auth.authError);
+      setFormError(copy.auth.authError);
     } finally {
       setIsSubmitting(false);
     }
@@ -252,16 +275,18 @@ export function AuthPage({
           : copy.auth.submitReset;
 
   return (
-    <div className="grid grid-cols-1 items-start gap-6 py-2 lg:grid-cols-12 lg:gap-8">
+    <div className="flex flex-col gap-4 py-2">
+      <a
+        href="/"
+        onClick={handleBackClick}
+        className="inline-flex min-h-[44px] w-fit items-center gap-1.5 rounded-[6px] px-1 text-[13px] font-medium text-text-secondary transition-colors hover:text-text-primary lg:min-h-[34px]"
+      >
+        <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+        <span>{copy.common.backToHome}</span>
+      </a>
+
+      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12 lg:gap-8">
       <div className="mx-auto flex w-full max-w-[420px] flex-col gap-4 lg:order-2 lg:col-span-5 lg:justify-self-end">
-        <a
-          href="/"
-          onClick={handleBackClick}
-          className="inline-flex min-h-[44px] w-fit items-center gap-1.5 rounded-[6px] px-1 text-[13px] font-medium text-text-secondary transition-colors hover:text-text-primary md:min-h-[34px]"
-        >
-          <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
-          <span>{copy.common.backToHome}</span>
-        </a>
 
         <GlassCard className="flex flex-col gap-4">
           <div className="flex flex-col gap-1">
@@ -476,6 +501,7 @@ export function AuthPage({
           {copy.auth.disclaimer}
         </p>
       </GlassCard>
+      </div>
     </div>
   );
 }

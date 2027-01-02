@@ -1,6 +1,8 @@
-import { useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { ArrowRight, CheckCircle2, RotateCcw, XCircle } from 'lucide-react';
-import { formatCopy, localizeTaskTitle, useLanguage } from '../../lib/i18n';
+import { useLanguage } from '../../lib/i18nContext';
+import { formatCopy, localizeTaskTitle } from '../../lib/i18nHelpers';
+import { calculateLessonXp } from '../../lib/gamification';
 import type { ProficiencyResult, QuizQuestion } from '../../types/curriculum';
 import { Button } from '../ui/Button';
 import { EmptyState } from '../ui/EmptyState';
@@ -14,6 +16,7 @@ export interface MiniQuizProps {
   courseId: string;
   questions: QuizQuestion[];
   hasNextCourse: boolean;
+  difficultyWeight?: number;
   onComplete: (score: number) => Promise<{
     updatedProficiency: ProficiencyResult;
     isNewBest: boolean;
@@ -27,6 +30,7 @@ export interface MiniQuizProps {
 export function MiniQuiz({
   questions,
   hasNextCourse,
+  difficultyWeight = 1,
   onComplete,
   onBackToDashboard,
   onNextCourse,
@@ -35,6 +39,8 @@ export function MiniQuiz({
   const [currentIndex, setCurrentIndex] = useState(0);
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
   const [correctCount, setCorrectCount] = useState(0);
+  const [currentCombo, setCurrentCombo] = useState(0);
+  const [maxCombo, setMaxCombo] = useState(0);
   const [unansweredError, setUnansweredError] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
@@ -50,34 +56,47 @@ export function MiniQuiz({
   const hasAnswered = selectedIndex !== null;
   const isCorrect = hasAnswered && selectedIndex === currentQuestion?.correctIndex;
 
-  const handleSelectOption = (optionIndex: number) => {
-    if (hasAnswered || !currentQuestion) {
-      return;
-    }
-    setUnansweredError(null);
-    setSelectedIndex(optionIndex);
-    if (optionIndex === currentQuestion.correctIndex) {
-      setCorrectCount((prev) => prev + 1);
-    }
-  };
+  const handleSelectOption = useCallback(
+    (optionIndex: number) => {
+      if (hasAnswered || !currentQuestion) {
+        return;
+      }
+      setUnansweredError(null);
+      setSelectedIndex(optionIndex);
+      if (optionIndex === currentQuestion.correctIndex) {
+        setCorrectCount((prev) => prev + 1);
+        setCurrentCombo((prev) => {
+          const next = prev + 1;
+          setMaxCombo((best) => Math.max(best, next));
+          return next;
+        });
+      } else {
+        setCurrentCombo(0);
+      }
+    },
+    [currentQuestion, hasAnswered]
+  );
 
-  const submitQuizScore = async (percentage: number) => {
-    setIsSaving(true);
-    setSaveError(null);
-    try {
-      const result = await onComplete(percentage);
-      setSummary({
-        score: percentage,
-        ...result,
-      });
-    } catch (err) {
-      setSaveError(err instanceof Error ? err.message : copy.quiz.saveError);
-    } finally {
-      setIsSaving(false);
-    }
-  };
+  const submitQuizScore = useCallback(
+    async (percentage: number) => {
+      setIsSaving(true);
+      setSaveError(null);
+      try {
+        const result = await onComplete(percentage);
+        setSummary({
+          score: percentage,
+          ...result,
+        });
+      } catch (err) {
+        setSaveError(err instanceof Error ? err.message : copy.quiz.saveError);
+      } finally {
+        setIsSaving(false);
+      }
+    },
+    [copy.quiz.saveError, onComplete]
+  );
 
-  const handleNext = () => {
+  const handleNext = useCallback(() => {
     if (!hasAnswered) {
       setUnansweredError(copy.quiz.selectError);
       return;
@@ -93,12 +112,38 @@ export function MiniQuiz({
 
     setCurrentIndex((prev) => prev + 1);
     setSelectedIndex(null);
-  };
+  }, [copy.quiz.selectError, correctCount, currentIndex, hasAnswered, questions.length, submitQuizScore]);
+
+  useEffect(() => {
+    if (summary || isSaving || saveError || !currentQuestion) return;
+
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.metaKey || event.ctrlKey || event.altKey) return;
+      const target = event.target as HTMLElement | null;
+      if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT')) {
+        return;
+      }
+
+      const num = Number(event.key);
+      if (!hasAnswered && Number.isInteger(num) && num >= 1 && num <= currentQuestion.options.length) {
+        event.preventDefault();
+        handleSelectOption(num - 1);
+      } else if (hasAnswered && event.key === 'Enter' && target?.tagName !== 'BUTTON') {
+        event.preventDefault();
+        handleNext();
+      }
+    };
+
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [currentQuestion, handleNext, handleSelectOption, hasAnswered, isSaving, saveError, summary]);
 
   const handleRetake = () => {
     setCurrentIndex(0);
     setSelectedIndex(null);
     setCorrectCount(0);
+    setCurrentCombo(0);
+    setMaxCombo(0);
     setUnansweredError(null);
     setSaveError(null);
     setSummary(null);
@@ -158,6 +203,20 @@ export function MiniQuiz({
               ? copy.quiz.newBest
               : formatCopy(copy.quiz.keptBest, { score: summary.bestScore })}
           </p>
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 pt-1 text-xs">
+            <span className="font-mono font-semibold text-accent-text">
+              {summary.isNewBest
+                ? formatCopy(copy.quiz.xpEarned, {
+                    xp: calculateLessonXp(summary.score, difficultyWeight),
+                  })
+                : copy.quiz.xpKept}
+            </span>
+            {maxCombo >= 2 ? (
+              <span className="font-mono font-medium text-text-secondary">
+                {formatCopy(copy.quiz.bestCombo, { count: maxCombo })}
+              </span>
+            ) : null}
+          </div>
         </div>
 
         <div className="flex flex-col gap-2 rounded-[6px] border border-border-subtle bg-glass-surface p-3.5">
@@ -234,8 +293,13 @@ export function MiniQuiz({
               total: questions.length,
             })}
           </span>
-          <span className="font-mono text-text-secondary">
-            {formatCopy(copy.quiz.correctSoFar, { count: correctCount })}
+          <span className="flex items-center gap-2 font-mono text-text-secondary">
+            {currentCombo >= 2 ? (
+              <span className="font-semibold text-accent-text">
+                {formatCopy(copy.quiz.comboLive, { count: currentCombo })}
+              </span>
+            ) : null}
+            <span>{formatCopy(copy.quiz.correctSoFar, { count: correctCount })}</span>
           </span>
         </div>
         <ProgressBar

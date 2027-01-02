@@ -1,11 +1,11 @@
 # Product Requirements Document (PRD)
 
 **Project Name:** Graflow  
-**Document Version:** 1.1  
-**Status:** Draft  
+**Document Version:** 1.2
+**Status:** Active implementation
 **Target Platform:** Web Application (Responsive for Desktop & Mobile Web)
 
-> **Current implementation note (January 2027):** The app ships 30 modules across four sections (Grammar, Reading, Vocabulary, Writing), with English and Indonesian interface text. Email/password auth and password reset are built. Google OAuth and the optional Placement Assessment are not built yet.
+> **Current implementation note (January 2027):** The source catalog and linked Supabase database contain 120 modules, with 20 at each CEFR level and 30 in each section. A production aggregate check found no rows missing lesson content or five-question quizzes. The interface supports English and Indonesian. Email/password auth and password reset are built. Google OAuth and the optional Placement Assessment are not built yet.
 
 ---
 
@@ -79,12 +79,17 @@ To accommodate both beginners (Rahma) and intermediate intuitive speakers (Fajar
 * **Acceptance Criteria:**
   * Users can view the landing page without logging in.
   * Users can register with email/password and log in/out reliably.
+  * Authentication failures use localized, actionable messages rather than exposing raw provider wording; entered form values remain available for retry.
   * Unauthenticated users attempting to access the dashboard are redirected to the login page.
 
 ### FR-2: Free Course Catalog & Interactive Lessons
 * **Description:** Structured grammar and English learning materials accessible from the main menu.
 * **Acceptance Criteria:**
-  * Dashboard displays available courses categorized by level (`Beginner`, `Intermediate`, `Advanced`).
+  * Dashboard groups available courses by exact CEFR level (`A1` through `C2`) and section, with 20 curriculum materials defined for each level.
+  * Learners can choose a CEFR level, then a section. Section choices use consistent icons alongside visible text labels; the selected filters remain clear before the lesson list.
+  * The catalog opens on `All levels`, and A1–C2 choices pair each code with a plain-language proficiency description.
+  * On desktop, the catalog and dashboard tools occupy adjacent columns. The catalog list and tool rail scroll independently so browsing materials does not require scrolling the entire page. At narrow widths, these areas stack and remain usable without horizontal page overflow.
+  * Signed-in navigation is available from a hamburger control. It toggles a compact left rail on desktop and opens a rounded modal drawer on mobile and tablet; the drawer closes with Escape and returns focus to its trigger.
   * Each course clearly shows the user's completion status (`Not Started`, `In Progress`, `Completed`).
   * Lessons load cleanly with readable typography and highlighted grammar examples.
 
@@ -128,55 +133,48 @@ To accommodate both beginners (Rahma) and intermediate intuitive speakers (Fajar
   * Completing the corresponding action automatically marks the task as done.
   * Users can toggle or set a preferred daily reminder time in their profile settings.
 
+### FR-6: Custom Practice Question Prototype
+* **Description:** A client-side prototype lets learners draft and try an extra practice question from a selected curriculum material.
+* **Acceptance Criteria:**
+  * The prototype is clearly identified as a local draft tool. It does not change a lesson's saved quiz, write to Supabase, or call an AI service.
+  * Learners can search/select a loaded material and choose multiple-choice or true/false format.
+  * Learners can edit the prompt, answer choices, explanation, and correct answer before trying the draft.
+  * The generated draft and edits remain in browser session state; a learner can see feedback while trying the draft.
+
+### FR-7: Honest Gamification (Study Momentum, Streaks, Milestones & Quiz Combos)
+* **Description:** Lightweight, honest game mechanics make self-paced grammar study engaging and rewarding without fake leaderboards, paywalls, or invented metrics.
+* **Calculation Logic (`src/lib/gamification.ts`):**
+  * **Lesson XP:** `round(50 × difficulty_weight) + round(best_quiz_score × 0.5 × difficulty_weight)` for each completed module (Beginner max `100 XP`, Intermediate max `150 XP`, Advanced max `200 XP`).
+  * **Daily Task XP:** `+20 XP` per completed daily task.
+  * **Study Level:** `floor(total_xp / 200) + 1`, with progress bar showing XP toward the next level.
+  * **Study Streak:** Consecutive local calendar days with saved course activity or completed daily tasks (ending today or yesterday). Tracks current streak and best streak.
+  * **In-Quiz Answer Combo:** Tracks consecutive right answers inside the active mini quiz (`2+ in a row`) and summarizes best streak + XP earned on completion.
+  * **Milestone Badges (6 total, derived strictly from real records):** `First step` (1 completed module), `Sharp recall` (80%+ quiz score), `Perfect score` (100% quiz score), `Daily habit` (all daily tasks done), `3-day streak` (best streak ≥ 3 days), and `Balanced learner` (1 completed module in each of Grammar, Reading, Vocabulary, and Writing).
+* **Acceptance Criteria:**
+  * Zero production database schema changes are required; all values derive from existing `doing_courses` and `tasks_reminders` rows (quiz combo is ephemeral session state).
+  * Every earned/locked milestone pairs an icon with visible text status (never color alone).
+  * No fake social leaderboards, decorative emojis, or invented XP numbers.
+
 ---
 
-## 5. Current Course Curriculum (30 Modules, 4 Sections)
+## 5. Course Curriculum (120 Modules, 4 Sections)
 
-To serve both Rahma (Beginner) and Fajar (Intuitive Intermediate), the app offers **30 modules** across four sections. Each section includes **2 everyday study-case modules** with 5 quiz questions each.
+The curriculum contains **20 materials at each CEFR level from A1 through C2**. Each level has five Grammar, five Reading, five Vocabulary, and five Writing materials. That gives each section 30 materials and the full catalog 120.
 
-### Section 1: Grammar (15 modules)
+| CEFR level | Grammar | Reading | Vocabulary | Writing | Total |
+| :--- | ---: | ---: | ---: | ---: | ---: |
+| A1 | 5 | 5 | 5 | 5 | 20 |
+| A2 | 5 | 5 | 5 | 5 | 20 |
+| B1 | 5 | 5 | 5 | 5 | 20 |
+| B2 | 5 | 5 | 5 | 5 | 20 |
+| C1 | 5 | 5 | 5 | 5 | 20 |
+| C2 | 5 | 5 | 5 | 5 | 20 |
 
-#### Track 1: Beginner (A1–A2) — *Weight: $1.0$*
-1. **Parts of Speech & Basic Word Order:** Nouns, verbs, adjectives, and building clear Subject–Verb–Object (SVO) sentences.
-2. **The "To Be" Verb & Pronouns:** Mastering *am / is / are*, subject vs. object pronouns, and possessive forms.
-3. **Present Simple vs. Present Continuous:** Talking about daily routines vs. actions happening right now.
-4. **Past Simple (Regular & Irregular Verbs):** Describing completed past events without mixing up verb forms.
-5. **Articles & Core Prepositions:** Knowing when to use *a, an, the* and *in, on, at* for time and place.
-6. **Everyday Grammar: Ordering Food & Drinks:** Polite orders with *would like*, countable and uncountable nouns, and café requests.
+The original 30 materials remain in place and have been assigned to exact CEFR levels. Ninety level-specific materials are defined in `src/lib/curriculumExpansion.json` and generated into `supabase/seed.sql`. Each material includes a structured explanation, a correct and incorrect example, Indonesian lesson copy, and at least five recall questions. Difficulty weights remain `1.0` for A1–A2, `1.5` for B1–B2, and `2.0` for C1–C2.
 
-#### Track 2: Intermediate (B1–B2) — *Weight: $1.5$*
-7. **Present Perfect vs. Past Simple:** Fixing the most common "it sounds right" mistake (*"I have seen"* vs. *"I saw"*).
-8. **Subject–Verb Agreement:** Handling tricky subjects, collective nouns, and long descriptive phrases.
-9. **Modals of Necessity, Advice & Possibility:** Understanding the nuances of *must, have to, should, might,* and *could*.
-10. **Conditionals (Zero, First & Second):** Structuring accurate *if*-clauses for facts, future plans, and hypotheticals.
-11. **Active vs. Passive Voice:** Knowing when to emphasize the action rather than the doer (key for academic writing).
-12. **Everyday Grammar: Making Plans & Invitations:** Present continuous for future plans, invitations, and polite rescheduling.
+The dashboard filters this catalog first by CEFR level and then by section. Section filters pair their icons with visible labels. It reports actual loaded materials against the 20-material target, so a database that still has the earlier 30 rows does not appear complete.
 
-#### Track 3: Advanced (C1–C2) — *Weight: $2.0$*
-13. **Relative Clauses & Sentence Combining:** Using *who, which, that,* and *whose* to write smoother, complex sentences.
-14. **Third & Mixed Conditionals:** Expressing past regrets and complex cause-and-effect relationships.
-15. **Parallel Structure & Modifiers:** Eliminating dangling modifiers and keeping formal writing crisp and balanced.
-
-### Section 2: Reading (5 modules)
-1. **Reading for Main Ideas:** Find the topic sentence, main idea, and supporting details in short passages.
-2. **Finding Details & Evidence:** Scan for facts, examples, and evidence that support the writer's point.
-3. **Inference & Author's Purpose:** Read between the lines and identify why the writer chose each detail.
-4. **Everyday Reading: Signs, Notices & Messages:** Read campus signs, notices, and chat messages to find key details.
-5. **Everyday Reading: Travel Bookings & Confirmations:** Scan bookings and confirmations for times, prices, seat numbers, and rules.
-
-### Section 3: Vocabulary (5 modules)
-1. **Everyday Academic Words:** Use high-frequency words like *improve, require, provide, avoid,* and *benefit*.
-2. **Word Forms & Collocations:** Choose the right noun, verb, or adjective form and natural word pairs.
-3. **Precise Verbs & Academic Tone:** Replace vague verbs with precise academic choices and control tone.
-4. **Everyday Words: Food, Shopping & Prices:** Use everyday words for meals, groceries, receipts, and paying.
-5. **Everyday Words: Appointments, Email & Office Talk:** Learn words for schedules, rescheduling, deadlines, and follow-ups.
-
-### Section 4: Writing (5 modules)
-1. **Building Clear Paragraphs:** Write a strong topic sentence, supporting sentences, and a closing sentence.
-2. **Linking Ideas with Transitions:** Connect sentences with contrast, cause, and addition transitions.
-3. **Editing for Clarity & Conciseness:** Cut wordiness, fix ambiguity, and tighten formal sentences.
-4. **Everyday Writing: Chats & Short Notes:** Write clear short messages, reminders, and notes for daily life.
-5. **Everyday Writing: Emails & Requests:** Write polite emails for requests, bookings, and schedule changes.
+The dashboard keeps a local question-generator prototype in its tools rail. It can draft a multiple-choice or true/false question from a selected lesson example. The learner can edit the question, options, explanation, and answer key, then try it. Drafts stay in browser state and do not alter the stored mini quiz or call a question-generation service.
 
 ---
 
@@ -203,13 +201,13 @@ To serve both Rahma (Beginner) and Fajar (Intuitive Intermediate), the app offer
 | :--- | :--- | :--- |
 | `id` | `uuid` (PK) | Unique course identifier |
 | `slug` | `text` | Stable unique slug used by seed data and upserts |
-| `sort_order` | `integer` | Display order across the 30 modules |
+| `sort_order` | `integer` | Display order across the 120 modules |
 | `title` | `text` | Course/Material title (e.g., "Present Perfect vs. Past Simple") |
 | `description` | `text` | Short summary of what the user will learn |
 | `section` | `text` | `grammar`, `reading`, `vocabulary`, or `writing` (defaults to `grammar`) |
 | `difficulty_level` | `text` | `Beginner`, `Intermediate`, or `Advanced` |
 | `difficulty_weight` | `numeric` | Weight factor ($1.0$, $1.5$, or $2.0$) |
-| `cefr_band` | `text` | CEFR band shown in the catalog (e.g., `A1–A2`) |
+| `cefr_band` | `text` | Exact CEFR level shown in the catalog (`A1` through `C2`) |
 | `estimated_minutes` | `integer` | Estimated lesson time in minutes |
 | `grammar_tags` | `text[]` | Short topic tags shown on the lesson |
 | `content_body` | `jsonb` | Structured lesson sections (`heading`, `body`, `tag`, `examples`, optional `passage`, `keyPoints`, `vocabulary`) |

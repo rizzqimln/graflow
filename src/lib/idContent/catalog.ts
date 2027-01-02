@@ -50,7 +50,7 @@ export const ID_CATALOG: Record<string, IdCatalogEntry> = {
     summary: 'Penyesalan masa lalu dan klausa sebab-akibat lintas waktu.',
   },
   '13': {
-    title: 'Struktur Pararel & Modifier',
+    title: 'Struktur Paralel & Modifier',
     summary: 'Menghilangkan dangling modifier dan menjaga tulisan formal tetap seimbang.',
   },
   '14': {

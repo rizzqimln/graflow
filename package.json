@@ -7,7 +7,9 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "typecheck": "tsc --noEmit",
-    "test": "node --test src/lib/proficiency.test.ts src/lib/router.test.ts src/lib/courseSections.test.ts src/lib/i18nHelpers.test.ts",
+    "test": "node --test src/lib/proficiency.test.ts src/lib/router.test.ts src/lib/courseSections.test.ts src/lib/i18nHelpers.test.ts src/lib/gamification.test.ts",
+    "curriculum:seed": "node scripts/generate-curriculum-seed.mjs",
+    "test:e2e": "playwright test",
     "preview": "vite preview"
   },
   "dependencies": {
@@ -17,10 +19,13 @@
     "react-dom": "^19.0.0"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.66.1",
     "@tailwindcss/vite": "^4.0.0",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
     "@vitejs/plugin-react": "^4.3.4",
+    "lighthouse": "^13.9.1",
     "supabase": "^3.8.0",
     "tailwindcss": "^4.0.0",
     "typescript": "^5.7.2",

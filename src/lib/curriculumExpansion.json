@@ -1,0 +1,778 @@
+{
+  "grammar": {
+    "A1": [
+      {
+        "title": "Plural Nouns and Quantities",
+        "titleId": "Kata Benda Jamak dan Jumlah",
+        "summary": "Add -s or -es to regular count nouns for more than one, and match them with plural verbs.",
+        "summaryId": "Tambahkan -s atau -es pada kata benda terhitung untuk jumlah lebih dari satu, lalu gunakan kata kerja jamak.",
+        "correct": "There are three notebooks on the desk.",
+        "incorrect": "There is three notebooks on the desk."
+      },
+      {
+        "title": "Yes/No Questions with Do and Does",
+        "titleId": "Pertanyaan Ya/Tidak dengan Do dan Does",
+        "summary": "Use do with I, you, we, and they, and does with he, she, and it. Keep the main verb in its base form.",
+        "summaryId": "Gunakan do dengan I, you, we, dan they, serta does dengan he, she, dan it. Kata kerja utama tetap dalam bentuk dasar.",
+        "correct": "Does your brother study English every day?",
+        "incorrect": "Does your brother studies English every day?"
+      }
+    ],
+    "A2": [
+      {
+        "title": "Countable and Uncountable Quantities",
+        "titleId": "Jumlah Benda Terhitung dan Tak Terhitung",
+        "summary": "Use many with countable plural nouns and much with uncountable nouns. Use some in positive offers and statements.",
+        "summaryId": "Gunakan many dengan kata benda jamak yang terhitung dan much dengan kata benda tak terhitung. Gunakan some dalam tawaran dan pernyataan positif.",
+        "correct": "How much water do we need for the recipe?",
+        "incorrect": "How many water do we need for the recipe?"
+      },
+      {
+        "title": "Prepositions for Movement",
+        "titleId": "Preposisi untuk Menyatakan Pergerakan",
+        "summary": "Use to for a destination, into for movement inside, and across for movement from one side to another.",
+        "summaryId": "Gunakan to untuk tujuan, into untuk gerakan masuk, dan across untuk gerakan dari satu sisi ke sisi lain.",
+        "correct": "Mira walked across the bridge to the library.",
+        "incorrect": "Mira walked between the bridge to the library."
+      }
+    ],
+    "B1": [
+      {
+        "title": "Used to and Be Used to",
+        "titleId": "Used to dan Be Used to",
+        "summary": "Use used to plus a base verb for a past habit. Use be used to plus a noun or -ing form for something familiar now.",
+        "summaryId": "Gunakan used to diikuti kata kerja dasar untuk kebiasaan masa lalu. Gunakan be used to diikuti kata benda atau bentuk -ing untuk hal yang kini sudah biasa.",
+        "correct": "She is used to studying in a quiet room.",
+        "incorrect": "She is used to study in a quiet room."
+      },
+      {
+        "title": "Gerunds and Infinitives after Common Verbs",
+        "titleId": "Gerund dan Infinitive setelah Kata Kerja Umum",
+        "summary": "Some verbs take an -ing form, while others take to plus a base verb. Learn each verb pattern with its meaning.",
+        "summaryId": "Beberapa kata kerja diikuti bentuk -ing, sedangkan yang lain diikuti to dan kata kerja dasar. Pelajari pola tiap kata kerja bersama maknanya.",
+        "correct": "They decided to revise the report before class.",
+        "incorrect": "They decided revising the report before class."
+      }
+    ],
+    "B2": [
+      {
+        "title": "Reported Statements and Tense Shifts",
+        "titleId": "Pernyataan Tidak Langsung dan Perubahan Kala",
+        "summary": "When reporting a past statement, move the tense back when the original time reference requires it, and update pronouns consistently.",
+        "summaryId": "Saat melaporkan pernyataan lampau, mundurkan kala jika penanda waktunya mengharuskan, lalu sesuaikan pronomina secara konsisten.",
+        "correct": "Rina said that she had finished the draft.",
+        "incorrect": "Rina said that I had finished the draft."
+      },
+      {
+        "title": "Noun Clauses after Reporting Verbs",
+        "titleId": "Klausa Nomina setelah Kata Kerja Pelaporan",
+        "summary": "A statement noun clause uses subject-before-verb order after verbs such as explain, believe, and report.",
+        "summaryId": "Klausa nomina pernyataan memakai urutan subjek sebelum kata kerja setelah kata seperti explain, believe, dan report.",
+        "correct": "The tutor explained why the answer was incomplete.",
+        "incorrect": "The tutor explained why was the answer incomplete."
+      }
+    ],
+    "C1": [
+      {
+        "title": "Inversion after Negative Adverbials",
+        "titleId": "Inversi setelah Keterangan Negatif",
+        "summary": "After a fronted negative adverbial such as rarely or never, place the auxiliary before the subject.",
+        "summaryId": "Setelah keterangan negatif di awal seperti rarely atau never, letakkan kata kerja bantu sebelum subjek.",
+        "correct": "Rarely have researchers observed this pattern in practice.",
+        "incorrect": "Rarely researchers have observed this pattern in practice."
+      },
+      {
+        "title": "Hedging Claims with Modal Language",
+        "titleId": "Membatasi Klaim dengan Bahasa Modal",
+        "summary": "Use may, might, appears to, or is likely to when evidence supports a cautious claim rather than certainty.",
+        "summaryId": "Gunakan may, might, appears to, atau is likely to ketika bukti mendukung klaim berhati-hati, bukan kepastian.",
+        "correct": "The results may indicate a link between sleep and recall.",
+        "incorrect": "The results prove a link between sleep and recall."
+      },
+      {
+        "title": "Participle Clauses and Clear Subjects",
+        "titleId": "Klausa Partisip dan Subjek yang Jelas",
+        "summary": "A participle clause should share its subject with the main clause so the opening action has a clear actor.",
+        "summaryId": "Klausa partisip sebaiknya memakai subjek yang sama dengan klausa utama agar pelaku tindakan pembuka jelas.",
+        "correct": "After reviewing the sources, the students wrote a summary.",
+        "incorrect": "After reviewing the sources, a summary was written by the students."
+      }
+    ],
+    "C2": [
+      {
+        "title": "Mandative Subjunctive in Formal English",
+        "titleId": "Subjungtif Mandatif dalam Bahasa Inggris Formal",
+        "summary": "After formal verbs of recommendation or necessity, use the base verb in a that-clause: the committee recommended that he attend.",
+        "summaryId": "Setelah kata kerja formal yang menyatakan saran atau keharusan, gunakan kata kerja dasar dalam klausa that: the committee recommended that he attend.",
+        "correct": "The panel recommended that each applicant submit a writing sample.",
+        "incorrect": "The panel recommended that each applicant submits a writing sample."
+      },
+      {
+        "title": "Cleft Sentences for Controlled Emphasis",
+        "titleId": "Kalimat Cleft untuk Penekanan Terarah",
+        "summary": "Use it-clefts and wh-clefts to foreground one piece of information while keeping the rest of the sentence clear.",
+        "summaryId": "Gunakan it-cleft dan wh-cleft untuk menonjolkan satu informasi sambil menjaga bagian kalimat lainnya tetap jelas.",
+        "correct": "It was the final paragraph that clarified the writer's position.",
+        "incorrect": "It was the final paragraph which clarified was the writer's position."
+      },
+      {
+        "title": "Ellipsis and Substitution in Formal Discourse",
+        "titleId": "Elipsis dan Substitusi dalam Wacana Formal",
+        "summary": "Use a clear substitute such as do so, one, or that when the omitted words are easy to recover from context.",
+        "summaryId": "Gunakan pengganti yang jelas seperti do so, one, atau that ketika kata yang dihilangkan mudah dipahami dari konteks.",
+        "correct": "The first group revised its proposal, and the second did so as well.",
+        "incorrect": "The first group revised its proposal, and the second did so revised it as well."
+      },
+      {
+        "title": "Scope and Placement of Limiting Adverbs",
+        "titleId": "Cakupan dan Posisi Adverbia Pembatas",
+        "summary": "Place only next to the phrase it limits so readers can tell exactly which condition or result is restricted.",
+        "summaryId": "Letakkan only di dekat frasa yang dibatasinya agar pembaca tahu kondisi atau hasil mana yang dibatasi.",
+        "correct": "Only the second sample showed a measurable change.",
+        "incorrect": "The second sample only showed a measurable change in the chart."
+      }
+    ]
+  },
+  "reading": {
+    "A1": [
+      {
+        "title": "Reading Labels and Short Forms",
+        "titleId": "Membaca Label dan Formulir Singkat",
+        "summary": "Scan labels and forms for names, dates, locations, and required fields before reading small print.",
+        "summaryId": "Pindai nama, tanggal, lokasi, dan kolom wajib pada label atau formulir sebelum membaca keterangan kecil.",
+        "correct": "The form asks for a name, student number, and contact email.",
+        "incorrect": "The form asks only for a favorite book."
+      },
+      {
+        "title": "Following Steps in Simple Instructions",
+        "titleId": "Mengikuti Langkah dalam Instruksi Sederhana",
+        "summary": "Notice sequence words such as first, next, and finally to keep instructions in the correct order.",
+        "summaryId": "Perhatikan kata urutan seperti first, next, dan finally agar instruksi tetap dalam urutan yang benar.",
+        "correct": "First, open the course page; next, choose the week; finally, download the notes.",
+        "incorrect": "Finally, choose the week; first, download the notes; next, open the course page."
+      },
+      {
+        "title": "Finding People and Places in a Timetable",
+        "titleId": "Menemukan Orang dan Tempat dalam Jadwal",
+        "summary": "Match a person's name with the time and location shown in the same row or entry.",
+        "summaryId": "Cocokkan nama seseorang dengan waktu dan lokasi yang tercantum pada baris atau entri yang sama.",
+        "correct": "At 10:30, Professor Imani meets students in Room 204.",
+        "incorrect": "At 10:30, Professor Imani meets students in Room 402."
+      },
+      {
+        "title": "Recognizing Basic Cause and Result",
+        "titleId": "Mengenali Sebab dan Hasil Dasar",
+        "summary": "Words such as because and so connect a reason with its result; check which event comes first.",
+        "summaryId": "Kata seperti because dan so menghubungkan alasan dengan hasilnya; periksa peristiwa mana yang terjadi lebih dulu.",
+        "correct": "The bus was delayed, so the class started ten minutes late.",
+        "incorrect": "The class started late, so the bus was delayed before it arrived."
+      }
+    ],
+    "A2": [
+      {
+        "title": "Topic Sentences in Short Paragraphs",
+        "titleId": "Kalimat Topik dalam Paragraf Pendek",
+        "summary": "Find the sentence that covers the paragraph's main point, then check how the other sentences support it.",
+        "summaryId": "Temukan kalimat yang merangkum gagasan utama paragraf, lalu periksa bagaimana kalimat lain mendukungnya.",
+        "correct": "The campus garden gives students a quiet place to take a break.",
+        "incorrect": "One bench in the garden is painted blue."
+      },
+      {
+        "title": "Comparing Information across Two Notices",
+        "titleId": "Membandingkan Informasi dari Dua Pengumuman",
+        "summary": "Compare the same detail in both notices, such as date, place, cost, or who can attend.",
+        "summaryId": "Bandingkan detail yang sama pada kedua pengumuman, misalnya tanggal, tempat, biaya, atau siapa yang boleh hadir.",
+        "correct": "Both notices list Friday as the registration deadline.",
+        "incorrect": "One notice lists Friday, so both events must be on Friday."
+      },
+      {
+        "title": "Pronoun Reference in a Paragraph",
+        "titleId": "Acuan Pronomina dalam Paragraf",
+        "summary": "Look back to the nearest noun that agrees in number and meaning when identifying what a pronoun refers to.",
+        "summaryId": "Lihat kembali kata benda terdekat yang sesuai jumlah dan maknanya saat menentukan acuan pronomina.",
+        "correct": "The tutors shared their notes with the new students.",
+        "incorrect": "The tutors shared its notes with the new students."
+      },
+      {
+        "title": "Making a Supported Simple Inference",
+        "titleId": "Membuat Inferensi Sederhana yang Didukung",
+        "summary": "Combine two stated details to infer a likely idea, but do not add facts the passage never gives.",
+        "summaryId": "Gabungkan dua detail yang disebutkan untuk menyimpulkan gagasan yang mungkin, tetapi jangan menambah fakta yang tidak ada.",
+        "correct": "The room is dark and the projector is on, so a presentation may be starting.",
+        "incorrect": "The room is dark, so the building has closed for the day."
+      }
+    ],
+    "B1": [
+      {
+        "title": "Claims and Evidence in an Article",
+        "titleId": "Klaim dan Bukti dalam Artikel",
+        "summary": "Separate the writer's claim from the evidence offered to support it, and check whether the evidence is specific.",
+        "summaryId": "Bedakan klaim penulis dari bukti pendukungnya, lalu periksa apakah buktinya cukup spesifik.",
+        "correct": "The survey found that 68 students used the study room each week.",
+        "incorrect": "Everyone agrees that the study room is the best place on campus."
+      },
+      {
+        "title": "Author's Purpose and Intended Reader",
+        "titleId": "Tujuan Penulis dan Pembaca yang Dituju",
+        "summary": "Use the text's details and tone to infer whether the writer aims to inform, persuade, explain, or instruct.",
+        "summaryId": "Gunakan detail dan nada teks untuk menyimpulkan apakah penulis ingin memberi informasi, membujuk, menjelaskan, atau memberi instruksi.",
+        "correct": "The notice lists three steps for renewing a library card.",
+        "incorrect": "The notice tells readers that the library is more beautiful than nearby buildings."
+      },
+      {
+        "title": "Meaning from Context Clues",
+        "titleId": "Makna melalui Petunjuk Konteks",
+        "summary": "Use nearby examples, contrasts, and explanations to estimate an unfamiliar word's meaning before checking a dictionary.",
+        "summaryId": "Gunakan contoh, pertentangan, dan penjelasan di sekitar kata untuk memperkirakan makna sebelum membuka kamus.",
+        "correct": "The path was narrow, so only one cyclist could pass at a time.",
+        "incorrect": "The path was narrow, so it was wide enough for a crowd."
+      },
+      {
+        "title": "Comparing Two Viewpoints",
+        "titleId": "Membandingkan Dua Sudut Pandang",
+        "summary": "Identify each writer's position and compare the reasons they give, rather than treating different views as facts.",
+        "summaryId": "Kenali posisi tiap penulis dan bandingkan alasannya, bukan memperlakukan sudut pandang yang berbeda sebagai fakta.",
+        "correct": "One writer favors later library hours; the other prioritizes staffing costs.",
+        "incorrect": "Both writers support later library hours because they discuss the library."
+      }
+    ],
+    "B2": [
+      {
+        "title": "Mapping an Argument's Structure",
+        "titleId": "Memetakan Struktur Argumen",
+        "summary": "Track the claim, supporting reasons, counterargument, and response to see how an argument develops.",
+        "summaryId": "Telusuri klaim, alasan pendukung, sanggahan, dan tanggapan untuk melihat perkembangan argumen.",
+        "correct": "The writer presents a claim, addresses a cost concern, then explains the expected benefit.",
+        "incorrect": "The writer lists three examples, so the argument has no main claim."
+      },
+      {
+        "title": "Distinguishing Implication from Explicit Fact",
+        "titleId": "Membedakan Implikasi dari Fakta Tersurat",
+        "summary": "Label information as stated or implied, and keep an inference narrower than the evidence behind it.",
+        "summaryId": "Tandai informasi sebagai tersurat atau tersirat, dan batasi inferensi sesuai bukti yang mendasarinya.",
+        "correct": "Because the author omits a cost estimate, the proposal's budget remains unclear.",
+        "incorrect": "Because the author omits a cost estimate, the proposal is definitely too expensive."
+      },
+      {
+        "title": "Checking Source Relevance and Reliability",
+        "titleId": "Memeriksa Relevansi dan Keandalan Sumber",
+        "summary": "Check who produced a source, when it was published, and whether its evidence directly supports the claim.",
+        "summaryId": "Periksa siapa yang menerbitkan sumber, kapan diterbitkan, dan apakah buktinya mendukung klaim secara langsung.",
+        "correct": "A recent campus report is relevant evidence for a claim about current library use.",
+        "incorrect": "An old opinion post is conclusive evidence for current library use."
+      },
+      {
+        "title": "Synthesizing Evidence across Sources",
+        "titleId": "Merangkum Bukti dari Beberapa Sumber",
+        "summary": "Group evidence that supports the same point, note meaningful differences, and preserve each source's limits.",
+        "summaryId": "Kelompokkan bukti yang mendukung gagasan serupa, catat perbedaan penting, dan pertahankan batas tiap sumber.",
+        "correct": "Both reports link quiet rooms with longer study sessions, but neither measures grades.",
+        "incorrect": "Both reports mention quiet rooms, so they prove higher grades."
+      }
+    ],
+    "C1": [
+      {
+        "title": "Rhetorical Choices and Their Effects",
+        "titleId": "Pilihan Retoris dan Dampaknya",
+        "summary": "Connect a writer's choice of example, contrast, or repetition to the effect it has on a particular reader.",
+        "summaryId": "Hubungkan pilihan contoh, kontras, atau pengulangan penulis dengan dampaknya bagi pembaca tertentu.",
+        "correct": "The repeated contrast makes the gap between the two policies easier to see.",
+        "incorrect": "The repeated contrast proves that every reader will support the policy."
+      },
+      {
+        "title": "Tracking Qualification and Degree",
+        "titleId": "Menelusuri Kualifikasi dan Tingkat Kepastian",
+        "summary": "Notice qualifiers such as generally, partly, and under these conditions because they limit the scope of a claim.",
+        "summaryId": "Perhatikan pembatas seperti generally, partly, dan under these conditions karena kata-kata itu membatasi cakupan klaim.",
+        "correct": "The method is generally effective when the sample is large enough.",
+        "incorrect": "The method is effective in every situation."
+      },
+      {
+        "title": "Cohesion across Paragraphs",
+        "titleId": "Kohesi Antarkalimat dan Paragraf",
+        "summary": "Follow repeated key terms, reference words, and transitions to see how each paragraph advances the same discussion.",
+        "summaryId": "Ikuti istilah kunci, kata acuan, dan transisi untuk melihat bagaimana tiap paragraf melanjutkan pembahasan yang sama.",
+        "correct": "The second paragraph develops the first paragraph's concern about access.",
+        "incorrect": "The second paragraph is connected because it appears after the first."
+      },
+      {
+        "title": "Detecting Bias through Selection and Framing",
+        "titleId": "Mendeteksi Bias melalui Pemilihan dan Pembingkaian",
+        "summary": "Examine which facts are included, omitted, or emphasized before judging whether a text frames an issue selectively.",
+        "summaryId": "Periksa fakta yang dimasukkan, dihilangkan, atau ditekankan sebelum menilai apakah teks membingkai isu secara selektif.",
+        "correct": "The report highlights benefits but gives little space to implementation costs.",
+        "incorrect": "The report lists benefits, so its account must be neutral."
+      }
+    ],
+    "C2": [
+      {
+        "title": "Resolving Ambiguity with Local Context",
+        "titleId": "Menafsirkan Ambiguitas melalui Konteks Terdekat",
+        "summary": "Use syntax, nearby references, and the writer's argument to distinguish plausible readings of an ambiguous phrase.",
+        "summaryId": "Gunakan sintaksis, acuan terdekat, dan argumen penulis untuk membedakan tafsir yang mungkin dari frasa ambigu.",
+        "correct": "In context, the pronoun refers to the revised policy, not the committee.",
+        "incorrect": "The pronoun must refer to the nearest noun in every sentence."
+      },
+      {
+        "title": "Tracing Discourse across Long Texts",
+        "titleId": "Menelusuri Wacana dalam Teks Panjang",
+        "summary": "Track how an issue is introduced, reframed, and resolved across sections instead of relying on one paragraph alone.",
+        "summaryId": "Telusuri bagaimana isu diperkenalkan, dibingkai ulang, dan diselesaikan antarbab, bukan hanya mengandalkan satu paragraf.",
+        "correct": "The final section revisits the opening question and narrows the proposed conclusion.",
+        "incorrect": "The final section repeats one term, so it must repeat the opening claim."
+      },
+      {
+        "title": "Evaluating Evidence with Appropriate Limits",
+        "titleId": "Menilai Bukti dengan Batas yang Tepat",
+        "summary": "Distinguish evidence that illustrates a possibility from evidence that establishes a general pattern.",
+        "summaryId": "Bedakan bukti yang menunjukkan kemungkinan dari bukti yang menetapkan pola umum.",
+        "correct": "One case illustrates the risk but cannot establish how often it occurs.",
+        "incorrect": "One case establishes that the risk occurs in every group."
+      },
+      {
+        "title": "Identifying Nuanced Stance and Concession",
+        "titleId": "Mengenali Sikap Bernuansa dan Konsesi",
+        "summary": "Read concessions and qualifications together to identify the position a writer ultimately supports.",
+        "summaryId": "Baca konsesi dan pembatas bersama-sama untuk mengenali posisi yang akhirnya didukung penulis.",
+        "correct": "Although the cost is substantial, the author still supports a limited pilot.",
+        "incorrect": "Although the author mentions cost, the author rejects every pilot."
+      },
+      {
+        "title": "Interpreting Irony through Context",
+        "titleId": "Menafsirkan Ironi melalui Konteks",
+        "summary": "Compare literal wording with the surrounding situation and tone before deciding whether a comment is ironic.",
+        "summaryId": "Bandingkan makna harfiah dengan situasi dan nada sekitar sebelum memutuskan apakah komentar bersifat ironis.",
+        "correct": "After the projector failed again, calling the setup 'perfect' was ironic.",
+        "incorrect": "Calling the setup 'perfect' always means it worked well."
+      }
+    ]
+  },
+  "vocabulary": {
+    "A1": [
+      {
+        "title": "Common Campus Nouns in Context",
+        "titleId": "Kata Benda Umum di Kampus dalam Konteks",
+        "summary": "Use concrete nouns such as desk, class, library, and assignment to name people, places, and things clearly.",
+        "summaryId": "Gunakan kata benda konkret seperti desk, class, library, dan assignment untuk menyebut orang, tempat, dan benda dengan jelas.",
+        "correct": "Please return the book to the library desk.",
+        "incorrect": "Please return the library to the book desk."
+      },
+      {
+        "title": "Action Verbs for Daily Routines",
+        "titleId": "Kata Kerja Tindakan untuk Rutinitas Harian",
+        "summary": "Choose a verb that names the action precisely, such as attend class, borrow a book, or submit work.",
+        "summaryId": "Pilih kata kerja yang menyebut tindakan secara tepat, seperti attend class, borrow a book, atau submit work.",
+        "correct": "I submit my assignment before the deadline.",
+        "incorrect": "I attend my assignment before the deadline."
+      },
+      {
+        "title": "Adjectives for People and Objects",
+        "titleId": "Kata Sifat untuk Orang dan Benda",
+        "summary": "Pair a clear adjective with the noun it describes, and place the adjective before the noun in a basic noun phrase.",
+        "summaryId": "Pasangkan kata sifat yang jelas dengan kata benda yang diterangkan, lalu letakkan kata sifat sebelum kata benda.",
+        "correct": "The helpful tutor explained the difficult question.",
+        "incorrect": "The tutor helpful explained the question difficult."
+      },
+      {
+        "title": "Words for Time and Frequency",
+        "titleId": "Kata untuk Waktu dan Frekuensi",
+        "summary": "Use time words such as today, early, often, and later to make when or how often an action happens clear.",
+        "summaryId": "Gunakan kata waktu seperti today, early, often, dan later agar waktu atau frekuensi tindakan menjadi jelas.",
+        "correct": "We often review new words after class.",
+        "incorrect": "We review often new words after class."
+      }
+    ],
+    "A2": [
+      {
+        "title": "Word Families: Nouns and Adjectives",
+        "titleId": "Keluarga Kata: Nomina dan Adjektiva",
+        "summary": "Recognize related forms such as success, successful, and successfully, then choose the form that fits the sentence slot.",
+        "summaryId": "Kenali bentuk terkait seperti success, successful, dan successfully, lalu pilih bentuk yang sesuai dengan posisi dalam kalimat.",
+        "correct": "Her presentation was successful because the examples were clear.",
+        "incorrect": "Her presentation was success because the examples were clear."
+      },
+      {
+        "title": "Useful Phrasal Verbs for Study",
+        "titleId": "Phrasal Verb yang Berguna untuk Belajar",
+        "summary": "Learn common phrasal verbs as units, such as look up a word, hand in work, and find out information.",
+        "summaryId": "Pelajari phrasal verb umum sebagai satu kesatuan, seperti look up a word, hand in work, dan find out information.",
+        "correct": "I looked up the unfamiliar term in a learner's dictionary.",
+        "incorrect": "I looked the unfamiliar term up in a learner's dictionary it."
+      },
+      {
+        "title": "Everyday Collocations for Learning",
+        "titleId": "Kolokasi Sehari-hari untuk Belajar",
+        "summary": "Learn natural word partnerships such as take notes, make progress, and pay attention instead of translating word by word.",
+        "summaryId": "Pelajari pasangan kata yang alami seperti take notes, make progress, dan pay attention, bukan menerjemahkan kata demi kata.",
+        "correct": "Nadia made steady progress with her reading practice.",
+        "incorrect": "Nadia did steady progress with her reading practice."
+      },
+      {
+        "title": "Vocabulary for Classroom Instructions",
+        "titleId": "Kosakata untuk Instruksi Kelas",
+        "summary": "Distinguish classroom verbs such as discuss, compare, circle, and underline so you can follow task instructions.",
+        "summaryId": "Bedakan kata kerja kelas seperti discuss, compare, circle, dan underline agar instruksi tugas mudah diikuti.",
+        "correct": "Underline the evidence that supports your answer.",
+        "incorrect": "Compare the evidence that supports your answer with a line."
+      }
+    ],
+    "B1": [
+      {
+        "title": "Connotation and Neutral Word Choice",
+        "titleId": "Konotasi dan Pilihan Kata Netral",
+        "summary": "Notice whether a word carries approval, criticism, or a neutral tone before using it to describe a person or idea.",
+        "summaryId": "Perhatikan apakah sebuah kata bernada positif, kritis, atau netral sebelum memakainya untuk menggambarkan orang atau gagasan.",
+        "correct": "The report describes the change as substantial, without judging it as good or bad.",
+        "incorrect": "The report describes the change as a disaster, without showing any negative result."
+      },
+      {
+        "title": "Prefixes and Suffixes for Meaning",
+        "titleId": "Prefiks dan Sufiks untuk Memahami Makna",
+        "summary": "Use common affixes such as re-, un-, -ful, and -less to predict a word's meaning and grammatical role.",
+        "summaryId": "Gunakan imbuhan umum seperti re-, un-, -ful, dan -less untuk memperkirakan makna serta fungsi kata.",
+        "correct": "The unclear instruction was rewritten before the class began.",
+        "incorrect": "The unclear instruction was rewrite before the class began."
+      },
+      {
+        "title": "Academic Collocations with Make and Take",
+        "titleId": "Kolokasi Akademik dengan Make dan Take",
+        "summary": "Use established combinations such as make a claim, take an approach, and make a distinction in academic contexts.",
+        "summaryId": "Gunakan pasangan mapan seperti make a claim, take an approach, dan make a distinction dalam konteks akademik.",
+        "correct": "The authors make a distinction between evidence and opinion.",
+        "incorrect": "The authors do a distinction between evidence and opinion."
+      },
+      {
+        "title": "Precise Verbs for Reporting Sources",
+        "titleId": "Kata Kerja Tepat untuk Melaporkan Sumber",
+        "summary": "Choose reporting verbs such as argue, observe, find, and acknowledge to show what a source actually does.",
+        "summaryId": "Pilih kata pelaporan seperti argue, observe, find, dan acknowledge untuk menunjukkan tindakan sumber secara tepat.",
+        "correct": "The study found a link between regular practice and recall.",
+        "incorrect": "The study argued a link between regular practice and recall."
+      }
+    ],
+    "B2": [
+      {
+        "title": "Register: Formal and Informal Alternatives",
+        "titleId": "Ragam Bahasa: Alternatif Formal dan Informal",
+        "summary": "Choose vocabulary for the reader and setting, replacing casual expressions when a formal academic register is needed.",
+        "summaryId": "Pilih kosakata sesuai pembaca dan situasi, ganti ungkapan santai ketika ragam akademik formal dibutuhkan.",
+        "correct": "The committee postponed the meeting until further evidence was available.",
+        "incorrect": "The committee put off the meeting till more stuff showed up."
+      },
+      {
+        "title": "Lexical Precision and Near Synonyms",
+        "titleId": "Ketepatan Leksikal dan Sinonim Dekat",
+        "summary": "Compare near synonyms by meaning and collocation so a precise word does not overstate the evidence.",
+        "summaryId": "Bandingkan sinonim dekat berdasarkan makna dan kolokasi agar kata yang dipilih tidak melebih-lebihkan bukti.",
+        "correct": "The data suggest a gradual increase in attendance.",
+        "incorrect": "The data prove a gradual increase in attendance."
+      },
+      {
+        "title": "Compound Nouns in Academic Topics",
+        "titleId": "Kata Benda Majemuk dalam Topik Akademik",
+        "summary": "Read compound nouns as a unit and identify which word carries the main meaning, such as research method or student survey.",
+        "summaryId": "Baca kata benda majemuk sebagai satu kesatuan dan kenali kata inti, misalnya research method atau student survey.",
+        "correct": "The student survey included questions about study habits.",
+        "incorrect": "The survey student included questions about habits study."
+      },
+      {
+        "title": "Multiple Meanings and Context",
+        "titleId": "Makna Ganda dan Konteks",
+        "summary": "Use the surrounding subject and collocations to select the intended meaning of words such as issue, conduct, and present.",
+        "summaryId": "Gunakan topik dan kolokasi di sekitarnya untuk memilih makna yang dimaksud dari kata seperti issue, conduct, dan present.",
+        "correct": "The researchers conduct interviews with first-year students.",
+        "incorrect": "The researchers conduct the interview findings in a table."
+      }
+    ],
+    "C1": [
+      {
+        "title": "Idiomatic Phrasing in Academic Prose",
+        "titleId": "Ungkapan Idiomatis dalam Prosa Akademik",
+        "summary": "Recognize conventional phrases such as shed light on and draw a distinction, and use them only where their meaning fits.",
+        "summaryId": "Kenali frasa lazim seperti shed light on dan draw a distinction, lalu gunakan hanya saat maknanya sesuai.",
+        "correct": "The interviews shed light on barriers that the survey could not capture.",
+        "incorrect": "The interviews poured light on barriers that the survey could not capture."
+      },
+      {
+        "title": "Semantic Prosody in Collocations",
+        "titleId": "Prosodi Semantik dalam Kolokasi",
+        "summary": "Check the typical positive or negative associations of a word partnership before placing it in an evaluation.",
+        "summaryId": "Periksa asosiasi positif atau negatif yang lazim dari pasangan kata sebelum menggunakannya dalam penilaian.",
+        "correct": "The team tackled the complex problem with a careful plan.",
+        "incorrect": "The team tackled the pleasant celebration with a careful plan."
+      },
+      {
+        "title": "Lexical Density without Unclear Prose",
+        "titleId": "Kepadatan Leksikal tanpa Prosa yang Kabur",
+        "summary": "Use precise nouns and verbs to compress information, but keep key relationships explicit for the reader.",
+        "summaryId": "Gunakan kata benda dan kata kerja yang tepat untuk memadatkan informasi, tetapi jelaskan hubungan penting bagi pembaca.",
+        "correct": "The review identifies gaps in the existing evidence.",
+        "incorrect": "The identification of the gapness in the evidence was existing."
+      },
+      {
+        "title": "Formal Phrasal Verbs and Single-Word Equivalents",
+        "titleId": "Phrasal Verb Formal dan Padanan Satu Kata",
+        "summary": "Choose between a phrasal verb and a single-word equivalent according to audience, tone, and clarity.",
+        "summaryId": "Pilih phrasal verb atau padanan satu kata sesuai pembaca, nada, dan kejelasan.",
+        "correct": "The authors examined the assumptions behind the model.",
+        "incorrect": "The authors looked into of the assumptions behind the model."
+      }
+    ],
+    "C2": [
+      {
+        "title": "Fine-Grained Connotation in Evaluation",
+        "titleId": "Konotasi Halus dalam Evaluasi",
+        "summary": "Select evaluative words whose degree and emotional coloring match the evidence and the writer's intended stance.",
+        "summaryId": "Pilih kata evaluatif dengan tingkat dan nuansa emosi yang sesuai dengan bukti serta sikap penulis.",
+        "correct": "The proposal is ambitious, though several implementation details remain unresolved.",
+        "incorrect": "The proposal is flawless, though several implementation details remain unresolved."
+      },
+      {
+        "title": "Figurative Extensions of Common Words",
+        "titleId": "Perluasan Figuratif Kata Umum",
+        "summary": "Interpret a familiar word metaphorically when the surrounding argument supports that extended sense.",
+        "summaryId": "Tafsirkan kata umum secara metaforis ketika argumen di sekitarnya mendukung makna yang diperluas.",
+        "correct": "The new evidence shifts the debate toward a narrower claim.",
+        "incorrect": "The new evidence physically moves the debate into another room."
+      },
+      {
+        "title": "Discriminating among Near Synonyms",
+        "titleId": "Membedakan Sinonim yang Berdekatan",
+        "summary": "Compare semantic range, collocation, and register to choose among words that overlap but are not interchangeable.",
+        "summaryId": "Bandingkan cakupan makna, kolokasi, dan ragam untuk memilih kata yang mirip tetapi tidak dapat saling menggantikan.",
+        "correct": "The evidence corroborates the account without establishing every detail.",
+        "incorrect": "The evidence confirms every detail while only partly supporting the account."
+      },
+      {
+        "title": "Academic Idioms and Their Limits",
+        "titleId": "Idiom Akademik dan Batas Penggunaannya",
+        "summary": "Use an academic idiom only when it adds a precise meaning and remains appropriate for the text's register.",
+        "summaryId": "Gunakan idiom akademik hanya ketika menambah makna yang tepat dan sesuai dengan ragam teks.",
+        "correct": "The distinction is central to the analysis, so the authors define both terms.",
+        "incorrect": "The authors hit the distinction out of the park in their analysis."
+      },
+      {
+        "title": "Subtle Connectors for Logical Relations",
+        "titleId": "Penghubung Halus untuk Relasi Logis",
+        "summary": "Choose a connector that matches the exact relation, such as concession, qualification, consequence, or contrast.",
+        "summaryId": "Pilih penghubung yang sesuai dengan relasi tepat, seperti konsesi, pembatasan, konsekuensi, atau kontras.",
+        "correct": "The sample is small; nevertheless, it reveals a pattern worth testing.",
+        "incorrect": "The sample is small; therefore, it reveals a pattern worth testing."
+      }
+    ]
+  },
+  "writing": {
+    "A1": [
+      {
+        "title": "Capital Letters and Sentence Endings",
+        "titleId": "Huruf Kapital dan Akhir Kalimat",
+        "summary": "Begin a complete sentence with a capital letter and end it with punctuation that matches its purpose.",
+        "summaryId": "Awali kalimat lengkap dengan huruf kapital dan akhiri dengan tanda baca yang sesuai tujuannya.",
+        "correct": "Our class starts at nine o'clock.",
+        "incorrect": "our class starts at nine o'clock"
+      },
+      {
+        "title": "Writing Clear Subject and Verb Sentences",
+        "titleId": "Menulis Kalimat dengan Subjek dan Kata Kerja yang Jelas",
+        "summary": "Give each basic sentence a subject and a verb so the reader can identify who acts or what happens.",
+        "summaryId": "Pastikan tiap kalimat dasar memiliki subjek dan kata kerja agar pembaca tahu siapa yang bertindak atau apa yang terjadi.",
+        "correct": "The students compare their answers after the quiz.",
+        "incorrect": "Compare their answers after the quiz the students."
+      },
+      {
+        "title": "Short Notes with a Clear Purpose",
+        "titleId": "Catatan Singkat dengan Tujuan yang Jelas",
+        "summary": "State the reason for a note and the action or information the reader needs in a short, direct message.",
+        "summaryId": "Sampaikan alasan catatan serta tindakan atau informasi yang dibutuhkan pembaca dalam pesan singkat dan langsung.",
+        "correct": "Please save me a seat in the front row for today's lecture.",
+        "incorrect": "Seat front row lecture today, maybe save it."
+      },
+      {
+        "title": "Joining Simple Ideas with And, But, and Or",
+        "titleId": "Menggabungkan Gagasan dengan And, But, dan Or",
+        "summary": "Use and to add a related idea, but to show contrast, and or to present a choice.",
+        "summaryId": "Gunakan and untuk menambah gagasan terkait, but untuk kontras, dan or untuk pilihan.",
+        "correct": "I wanted to join the study group, but I had a class at that time.",
+        "incorrect": "I wanted to join the study group, or I had a class at that time."
+      }
+    ],
+    "A2": [
+      {
+        "title": "Ordering Sentences in a Short Paragraph",
+        "titleId": "Mengurutkan Kalimat dalam Paragraf Pendek",
+        "summary": "Arrange a paragraph so its topic comes first, supporting details follow, and the final sentence closes the idea.",
+        "summaryId": "Susun paragraf dengan topik di awal, detail pendukung setelahnya, dan kalimat penutup di akhir.",
+        "correct": "Our group chose a research question. Then we gathered sources and wrote a short summary.",
+        "incorrect": "Then we gathered sources. Our group chose a research question after the summary was finished."
+      },
+      {
+        "title": "Explaining Reasons with Because and So",
+        "titleId": "Menjelaskan Alasan dengan Because dan So",
+        "summary": "Use because to introduce a reason and so to introduce its result, keeping the cause and outcome connected.",
+        "summaryId": "Gunakan because untuk memperkenalkan alasan dan so untuk memperkenalkan hasilnya, dengan hubungan sebab dan akibat yang jelas.",
+        "correct": "The room was full, so we moved the discussion to the library.",
+        "incorrect": "The room was full, because we moved the discussion to the library."
+      },
+      {
+        "title": "Time Order in a Short Narrative",
+        "titleId": "Urutan Waktu dalam Narasi Pendek",
+        "summary": "Use time markers such as before, after, and later to show the order of events in a short account.",
+        "summaryId": "Gunakan penanda waktu seperti before, after, dan later untuk menunjukkan urutan peristiwa dalam cerita singkat.",
+        "correct": "After the lecture ended, we discussed the assignment in the hallway.",
+        "incorrect": "After the lecture ended, we discussed the assignment before the lecture began."
+      },
+      {
+        "title": "Polite Email Greetings and Closings",
+        "titleId": "Salam Pembuka dan Penutup Email yang Sopan",
+        "summary": "Choose a greeting and closing that fit the reader and purpose, then include your name so the message feels complete.",
+        "summaryId": "Pilih salam pembuka dan penutup sesuai pembaca serta tujuan, lalu sertakan nama agar pesan terasa lengkap.",
+        "correct": "Dear Ms. Sari, ... Best regards, Rafi",
+        "incorrect": "Hey teacher, ... bye whoever, me"
+      }
+    ],
+    "B1": [
+      {
+        "title": "Supporting a Topic Sentence with Details",
+        "titleId": "Mendukung Kalimat Topik dengan Detail",
+        "summary": "Keep supporting sentences tied to the topic sentence and explain how each example contributes to the paragraph's point.",
+        "summaryId": "Jaga agar kalimat pendukung berkaitan dengan kalimat topik dan jelaskan kontribusi tiap contoh pada gagasan paragraf.",
+        "correct": "Regular practice improves recall. Short daily reviews also help students notice gaps in their knowledge.",
+        "incorrect": "Regular practice improves recall. The campus cafe sells soup on Thursdays."
+      },
+      {
+        "title": "Comparing Ideas with Clear Contrast",
+        "titleId": "Membandingkan Gagasan dengan Kontras yang Jelas",
+        "summary": "Use a clear comparison structure and parallel points so readers can see how two ideas are similar or different.",
+        "summaryId": "Gunakan struktur perbandingan yang jelas dan poin paralel agar pembaca melihat persamaan atau perbedaan dua gagasan.",
+        "correct": "Online notes are easy to search, whereas printed notes are easier to mark by hand.",
+        "incorrect": "Online notes are easy to search, whereas printed notes can marking by hand."
+      },
+      {
+        "title": "Paraphrasing without Changing the Claim",
+        "titleId": "Memparafrase tanpa Mengubah Klaim",
+        "summary": "Restate an idea in your own structure and vocabulary while preserving its meaning and acknowledging its source.",
+        "summaryId": "Nyatakan kembali gagasan dengan susunan dan kosakata sendiri sambil menjaga makna serta mengakui sumbernya.",
+        "correct": "The article reports that brief reviews can strengthen recall (Lee, 2025).",
+        "incorrect": "The article proves that brief reviews always guarantee perfect recall (Lee, 2025)."
+      },
+      {
+        "title": "Reference Words for Connected Paragraphs",
+        "titleId": "Kata Acuan untuk Paragraf yang Terhubung",
+        "summary": "Use this, these, and such only when the idea they refer to is clear to the reader.",
+        "summaryId": "Gunakan this, these, dan such hanya ketika gagasan yang dirujuk jelas bagi pembaca.",
+        "correct": "The survey included 40 responses. This sample size limits the conclusion.",
+        "incorrect": "The survey included 40 responses. This limits the conclusion."
+      }
+    ],
+    "B2": [
+      {
+        "title": "Thesis Statements and Qualified Claims",
+        "titleId": "Pernyataan Tesis dan Klaim yang Terbatas",
+        "summary": "State a focused position that a paper can support, and qualify it when the available evidence has limits.",
+        "summaryId": "Nyatakan posisi terfokus yang dapat didukung tulisan, dan batasi klaim saat bukti yang ada memiliki keterbatasan.",
+        "correct": "Universities should expand peer tutoring where demand exceeds current support.",
+        "incorrect": "Peer tutoring is the best solution for every university problem."
+      },
+      {
+        "title": "Integrating Sources into a Synthesis",
+        "titleId": "Menggabungkan Sumber dalam Sintesis",
+        "summary": "Organize a synthesis around shared ideas and meaningful differences, not one source summary after another.",
+        "summaryId": "Susun sintesis berdasarkan gagasan bersama dan perbedaan penting, bukan merangkum sumber satu per satu.",
+        "correct": "Both studies identify cost as a barrier, although they recommend different responses.",
+        "incorrect": "Study A discusses cost. Study B discusses cost. These are two separate summaries."
+      },
+      {
+        "title": "Reporting Verbs and Source Distance",
+        "titleId": "Kata Pelaporan dan Jarak terhadap Sumber",
+        "summary": "Choose a reporting verb that reflects the source's action and signals whether you agree, qualify, or simply report it.",
+        "summaryId": "Pilih kata pelaporan yang mencerminkan tindakan sumber dan menunjukkan apakah Anda setuju, membatasi, atau sekadar melaporkannya.",
+        "correct": "The authors acknowledge that their sample is limited to one campus.",
+        "incorrect": "The authors prove that their sample is limited to one campus."
+      },
+      {
+        "title": "Transitions that Show Logical Relations",
+        "titleId": "Transisi yang Menunjukkan Hubungan Logis",
+        "summary": "Select a transition that matches the relation between ideas, such as contrast, consequence, concession, or addition.",
+        "summaryId": "Pilih transisi sesuai hubungan antargagasan, seperti kontras, konsekuensi, konsesi, atau penambahan.",
+        "correct": "The first plan is less expensive; however, it requires more staff time.",
+        "incorrect": "The first plan is less expensive; therefore, it requires more staff time."
+      }
+    ],
+    "C1": [
+      {
+        "title": "Conceding an Objection before Responding",
+        "titleId": "Mengakui Sanggahan sebelum Menanggapi",
+        "summary": "Acknowledge a reasonable objection fairly, then explain why your central claim still holds or needs qualification.",
+        "summaryId": "Akui sanggahan yang masuk akal secara adil, lalu jelaskan mengapa klaim utama tetap berlaku atau perlu dibatasi.",
+        "correct": "Although the pilot requires staff time, its limited scope makes the workload manageable.",
+        "incorrect": "Although the pilot requires staff time, so its limited scope makes the workload manageable."
+      },
+      {
+        "title": "Cohesive Topic Chains across a Section",
+        "titleId": "Rangkaian Topik yang Kohesif dalam Bagian Tulisan",
+        "summary": "Link each paragraph's starting point to the previous discussion while introducing the next step in the argument.",
+        "summaryId": "Hubungkan awal tiap paragraf dengan pembahasan sebelumnya sambil memperkenalkan langkah argumen berikutnya.",
+        "correct": "These access limits explain why the next section compares low-cost alternatives.",
+        "incorrect": "These access limits are mentioned. The next section begins with an unrelated example."
+      },
+      {
+        "title": "Emphasis through Information Structure",
+        "titleId": "Penekanan melalui Struktur Informasi",
+        "summary": "Place familiar information before new information when that order helps readers follow a complex sentence.",
+        "summaryId": "Letakkan informasi yang sudah dikenal sebelum informasi baru ketika urutan itu membantu pembaca mengikuti kalimat kompleks.",
+        "correct": "The course offers weekly feedback, a feature that first-year students requested.",
+        "incorrect": "A feature that first-year students requested, the course offers weekly feedback it."
+      },
+      {
+        "title": "Editing Nominalizations for Directness",
+        "titleId": "Menyunting Nominalisasi agar Lebih Langsung",
+        "summary": "Replace unnecessary noun-heavy phrases with precise verbs when doing so makes the actor and action clearer.",
+        "summaryId": "Ganti frasa yang terlalu banyak memakai kata benda dengan kata kerja tepat jika itu memperjelas pelaku dan tindakan.",
+        "correct": "The committee evaluated the proposal in March.",
+        "incorrect": "The evaluation of the proposal was conducted by the committee in March."
+      }
+    ],
+    "C2": [
+      {
+        "title": "Rhetorical Nuance and Strategic Qualification",
+        "titleId": "Nuansa Retoris dan Pembatasan Strategis",
+        "summary": "Adjust the strength and placement of a qualification so it refines the claim without obscuring the writer's position.",
+        "summaryId": "Sesuaikan kekuatan dan posisi pembatas agar klaim menjadi lebih tepat tanpa mengaburkan sikap penulis.",
+        "correct": "The evidence supports a local improvement, though its wider effect remains uncertain.",
+        "incorrect": "The evidence proves a universal improvement, though its wider effect remains uncertain."
+      },
+      {
+        "title": "Compressing Sentences without Losing Logic",
+        "titleId": "Memadatkan Kalimat tanpa Menghilangkan Logika",
+        "summary": "Remove repeated wording while retaining the relationships, conditions, and qualifications readers need to interpret the claim.",
+        "summaryId": "Hapus pengulangan tanpa menghilangkan hubungan, kondisi, dan pembatas yang dibutuhkan pembaca untuk menafsirkan klaim.",
+        "correct": "Because the sample was small, the team treated the result as preliminary.",
+        "incorrect": "The sample was small. The team treated the result as preliminary because of the small sample size."
+      },
+      {
+        "title": "Counterarguments and Proportional Responses",
+        "titleId": "Argumen Tandingan dan Tanggapan yang Proporsional",
+        "summary": "Present a counterargument in a form its supporters would recognize, then respond to its strongest relevant point.",
+        "summaryId": "Sajikan argumen tandingan sebagaimana dipahami pendukungnya, lalu tanggapi poin relevan yang paling kuat.",
+        "correct": "Critics note the cost; this concern is valid, but a phased rollout reduces the initial expense.",
+        "incorrect": "Critics note the cost, so they clearly oppose all educational support."
+      },
+      {
+        "title": "Adapting Register for Audience and Genre",
+        "titleId": "Menyesuaikan Ragam untuk Pembaca dan Genre",
+        "summary": "Adapt formality, terminology, and detail to the genre and reader without changing the underlying evidence.",
+        "summaryId": "Sesuaikan formalitas, istilah, dan detail dengan genre serta pembaca tanpa mengubah bukti dasarnya.",
+        "correct": "The report recommends a phased rollout to reduce disruption during implementation.",
+        "incorrect": "The report says to roll the thing out slowly so nobody freaks out."
+      },
+      {
+        "title": "Paragraph Rhythm and Sentence Variation",
+        "titleId": "Ritme Paragraf dan Variasi Kalimat",
+        "summary": "Vary sentence structure where it clarifies emphasis and pacing, while keeping each sentence easy to parse.",
+        "summaryId": "Variasikan struktur kalimat untuk memperjelas penekanan dan tempo, sambil menjaga tiap kalimat mudah dipahami.",
+        "correct": "The first trial was modest. Its results, however, changed the team's next question.",
+        "incorrect": "The first trial was modest, its results changed the team's next question, the team asked another question."
+      }
+    ]
+  }
+}

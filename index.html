@@ -3,10 +3,10 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Graflow: Free English Grammar Practice</title>
+    <title>Graflow: Free English Lessons and Practice</title>
     <meta
       name="description"
-      content="Free English grammar lessons from A1 to C2 with 5-question recall quizzes and an estimated CEFR and TOEFL ITP reference score."
+      content="Study 120 free English modules across grammar, reading, vocabulary, and writing from A1 to C2. Take five-question quizzes and track estimated CEFR and TOEFL ITP reference scores."
     />
     <meta name="robots" content="index,follow" />
     <meta name="theme-color" content="#F5F5F5" />
@@ -16,27 +16,31 @@
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Graflow" />
     <meta property="og:locale" content="en_US" />
-    <meta property="og:title" content="Graflow: Free English Grammar Practice" />
+    <meta property="og:title" content="Graflow: Free English Lessons and Practice" />
     <meta
       property="og:description"
-      content="Free English grammar lessons from A1 to C2 with 5-question recall quizzes and an estimated CEFR and TOEFL ITP reference score."
+      content="Study 120 free English modules across grammar, reading, vocabulary, and writing from A1 to C2. Take five-question quizzes and track estimated CEFR and TOEFL ITP reference scores."
     />
     <meta property="og:url" content="%SITE_URL%/" />
+    <meta property="og:image" content="%SITE_URL%/graflow-social.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Graflow English learning across grammar, reading, vocabulary, and writing" />
 
-    <meta name="twitter:card" content="summary" />
-    <meta name="twitter:title" content="Graflow: Free English Grammar Practice" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Graflow: Free English Lessons and Practice" />
     <meta
       name="twitter:description"
-      content="Free English grammar lessons from A1 to C2 with 5-question recall quizzes and an estimated CEFR and TOEFL ITP reference score."
+      content="Study 120 free English modules across grammar, reading, vocabulary, and writing from A1 to C2. Take five-question quizzes and track estimated CEFR and TOEFL ITP reference scores."
     />
+    <meta name="twitter:image" content="%SITE_URL%/graflow-social.png" />
+    <meta name="twitter:image:alt" content="Graflow English learning across grammar, reading, vocabulary, and writing" />
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      rel="preload"
-      as="style"
+      rel="stylesheet"
       href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap"
-      onload="this.onload=null;this.rel='stylesheet'"
     />
     <noscript>
       <link
@@ -45,79 +49,37 @@
       />
     </noscript>
 
+    <link rel="stylesheet" href="/src/index.css" />
+    <style>
+      html,
+      body {
+        background-color: #f5f5f5;
+        color: #1f2328;
+        margin: 0;
+        font-family: "DM Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
+      }
+    </style>
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
         "@type": "WebSite",
         "name": "Graflow",
         "url": "%SITE_URL%/",
-        "description": "Free English grammar lessons from A1 to C2 with 5-question recall quizzes and an estimated CEFR and TOEFL ITP reference score.",
+        "description": "Study 120 free English modules across grammar, reading, vocabulary, and writing from A1 to C2. Take five-question quizzes and track estimated CEFR and TOEFL ITP reference scores.",
         "inLanguage": "en"
       }
     </script>
   </head>
   <body>
-    <div id="root">
+    <div id="root"></div>
+    <noscript>
       <main id="main-content">
-        <header>
-          <nav aria-label="Primary">
-            <a href="/">Graflow</a>
-            <a href="#why">Why Graflow</a>
-            <a href="#curriculum">Curriculum</a>
-            <a href="#scoring">Scoring</a>
-            <a href="/auth?mode=login">Login</a>
-            <a href="/auth?mode=signup">Start Free</a>
-          </nav>
-        </header>
-
-        <section>
-          <h1>Learn why English sentences work, not just what sounds right.</h1>
-          <p>
-            Thirteen free grammar modules from A1 to C2 for college students and self-learners. Read focused lessons, compare correct and incorrect sentence structure, complete 5-question recall quizzes, and track an estimated CEFR and TOEFL ITP reference score.
-          </p>
-          <p>
-            <a href="/auth?mode=signup">Start Learning for Free</a>
-            <a href="#curriculum">Browse 13 Modules</a>
-          </p>
-        </section>
-
-        <section id="why">
-          <h2>Built for two common grammar gaps</h2>
-          <p>No paywalls, no rigid lecture videos, and no scattered worksheets to sort through.</p>
-          <h3>You speak by ear, not by rules</h3>
-          <p>Jump straight into Intermediate or Advanced modules to close blind spots fast.</p>
-          <h3>Starting from scratch feels overwhelming</h3>
-          <p>Follow five short beginner lessons with daily tasks that keep momentum steady.</p>
-        </section>
-
-        <section id="curriculum">
-          <h2>Full 13-module curriculum</h2>
-          <ol>
-            <li>Parts of Speech &amp; Basic Word Order</li>
-            <li>The "To Be" Verb &amp; Pronouns</li>
-            <li>Present Simple vs. Present Continuous</li>
-            <li>Past Simple (Regular &amp; Irregular Verbs)</li>
-            <li>Articles &amp; Core Prepositions</li>
-            <li>Present Perfect vs. Past Simple</li>
-            <li>Subject-Verb Agreement</li>
-            <li>Modals of Necessity, Advice &amp; Possibility</li>
-            <li>Conditionals (Zero, First &amp; Second)</li>
-            <li>Active vs. Passive Voice</li>
-            <li>Relative Clauses &amp; Sentence Combining</li>
-            <li>Third &amp; Mixed Conditionals</li>
-            <li>Parallel Structure &amp; Modifiers</li>
-          </ol>
-        </section>
-
-        <section id="scoring">
-          <h2>Transparent CEFR &amp; TOEFL ITP reference scoring</h2>
-          <p>
-            Every completed mini quiz contributes your best score weighted by difficulty (Beginner 1.0, Intermediate 1.5, Advanced 2.0). Retaking a quiz only overwrites your record when you beat your previous best.
-          </p>
-          <p>Disclaimer: CEFR levels and TOEFL ITP score ranges displayed in Graflow are estimated references for self-learning, not official certifications.</p>
-        </section>
+        <h1>Graflow: Free English Lessons and Practice</h1>
+        <p>
+          Enable JavaScript to study 120 free English modules across grammar, reading, vocabulary, and writing, complete five-question recall quizzes, and track estimated CEFR and TOEFL ITP reference scores.
+        </p>
       </main>
-    </div>
+    </noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

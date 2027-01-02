@@ -1,5 +1,8 @@
 import { CheckCircle2, Clock } from 'lucide-react';
-import { formatCopy, useLanguage } from '../../lib/i18n';
+import { useLanguage } from '../../lib/i18nContext';
+import { formatCopy } from '../../lib/i18nHelpers';
+import { getCourseCefrLevel } from '../../lib/curriculumCatalog';
+import { calculateLessonXp } from '../../lib/gamification';
 import type { Course, CourseStatus, DoingCourse } from '../../types/curriculum';
 import { SECTION_ICONS } from './sectionIcons';
 import { Badge, type BadgeTone } from '../ui/Badge';
@@ -24,14 +27,17 @@ export function CourseRow({ course, progress, onOpen }: CourseRowProps) {
   };
   const currentStatus = statusMeta[status];
   const SectionIcon = SECTION_ICONS[course.section];
+  const cefrLevel = getCourseCefrLevel(course) ?? course.cefr_band;
+  const maxXp = calculateLessonXp(100, course.difficulty_weight);
+  const earnedXp = calculateLessonXp(bestScore, course.difficulty_weight);
 
   return (
-    <li className="grid grid-cols-1 gap-3 px-4 py-4 transition-colors hover:bg-glass-surface-hover md:grid-cols-[44px_minmax(0,1fr)_auto] md:items-center md:gap-4">
-      <div className="flex items-center gap-2 md:flex-col md:items-start md:gap-1">
-        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[6px] border border-border-subtle bg-accent-action/20 text-accent-text">
-          <SectionIcon className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+    <li className="grid grid-cols-1 gap-3 px-4 py-4 transition-colors hover:bg-glass-surface-hover sm:px-5 md:grid-cols-[52px_minmax(0,1fr)_auto] md:items-center md:gap-4">
+      <div className="flex items-center gap-2.5 md:flex-col md:items-center md:gap-1">
+        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[8px] border border-border-subtle bg-accent-action/20 text-accent-text">
+          <SectionIcon className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
         </span>
-        <span className="font-mono text-xs font-semibold text-text-secondary">
+        <span className="font-mono text-[11px] font-semibold tabular-nums text-text-secondary">
           {String(course.order).padStart(2, '0')}
         </span>
       </div>
@@ -49,11 +55,16 @@ export function CourseRow({ course, progress, onOpen }: CourseRowProps) {
         <p className="text-[13px] leading-[1.45] text-text-secondary">{course.description}</p>
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-text-secondary">
           <span className="font-mono font-medium text-accent-text">
-            {copy.tracks[course.difficulty_level]} · {course.cefr_band}
+            {copy.tracks[course.difficulty_level]} · {cefrLevel}
           </span>
           <span className="inline-flex items-center gap-1">
             <Clock className="h-3 w-3" aria-hidden="true" />
             {formatCopy(copy.courseCard.min, { count: course.estimated_minutes })}
+          </span>
+          <span className="font-mono font-medium tabular-nums text-accent-text">
+            {status === 'completed'
+              ? formatCopy(copy.courseCard.xpEarned, { xp: earnedXp })
+              : formatCopy(copy.courseCard.xpUpTo, { xp: maxXp })}
           </span>
           {course.grammar_tags.map((tag) => (
             <span key={tag} className="font-mono font-medium">

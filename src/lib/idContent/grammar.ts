@@ -505,7 +505,7 @@ export const ID_GRAMMAR: Record<string, IdCourseTranslation> = {
     },
   },
   'adv-3': {
-    title: 'Struktur Pararel & Modifier',
+    title: 'Struktur Paralel & Modifier',
     description:
       'Menghilangkan dangling modifier dan menjaga tulisan formal tetap ringkas dan seimbang.',
     sections: {

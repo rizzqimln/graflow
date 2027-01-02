@@ -1,10 +1,10 @@
 import { Bell, CheckCircle2, Circle } from 'lucide-react';
+import { useLanguage } from '../../lib/i18nContext';
 import {
   formatCopy,
   localizeTaskDescription,
   localizeTaskTitle,
-  useLanguage,
-} from '../../lib/i18n';
+} from '../../lib/i18nHelpers';
 import type { DailyTask } from '../../types/curriculum';
 import { Badge } from '../ui/Badge';
 import { EmptyState } from '../ui/EmptyState';
@@ -93,10 +93,16 @@ export function TaskWidget({
           type="button"
           aria-pressed={reminderEnabled}
           onClick={onToggleReminder}
-          className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[6px] px-1 text-xs font-medium text-text-secondary transition-colors hover:text-text-primary md:min-h-[34px]"
+          className={[
+            'inline-flex min-h-[44px] items-center gap-2 rounded-[6px] border px-3 py-1.5 text-xs font-medium transition-colors md:h-[38px] md:min-h-[38px]',
+            reminderEnabled
+              ? 'border-border-strong bg-glass-accent text-text-primary'
+              : 'border-border-control bg-glass-surface text-text-primary hover:border-text-primary hover:bg-glass-surface-hover',
+          ].join(' ')}
         >
           <Bell
-            className={`h-3.5 w-3.5 ${reminderEnabled ? 'text-accent-text' : 'text-text-secondary'}`}
+            className={`h-3.5 w-3.5 shrink-0 ${reminderEnabled ? 'text-accent-text' : 'text-text-secondary'}`}
+            strokeWidth={1.75}
             aria-hidden="true"
           />
           <span>{reminderEnabled ? copy.tasks.reminderOn : copy.tasks.reminderOff}</span>

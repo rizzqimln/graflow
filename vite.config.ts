@@ -39,5 +39,17 @@ export default defineConfig(({ mode }) => {
 
   return {
     plugins: [react(), tailwindcss(), seoFiles(siteUrl)],
+    build: {
+      rollupOptions: {
+        output: {
+          manualChunks(id) {
+            if (id.includes('/node_modules/@supabase/')) return 'supabase';
+            if (id.includes('/node_modules/lucide-react/')) return 'icons';
+            if (/\/node_modules\/(react|react-dom|scheduler)\//.test(id)) return 'react-vendor';
+            return undefined;
+          },
+        },
+      },
+    },
   };
 });

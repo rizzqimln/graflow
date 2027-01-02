@@ -16,7 +16,8 @@ import {
   type TrackId,
 } from '../lib/curriculumCatalog';
 import { localizeCatalogModule } from '../lib/courseTranslations';
-import { formatCopy, localizeProfileLabel, useLanguage } from '../lib/i18n';
+import { useLanguage } from '../lib/i18nContext';
+import { formatCopy, localizeProfileLabel } from '../lib/i18nHelpers';
 import type { CourseSection } from '../types/curriculum';
 
 export interface LandingPageProps {
@@ -74,10 +75,10 @@ const PREVIEW_SAMPLES: PreviewSample[] = [
     cefr: 'C1',
     toefl: '627 – 660',
     title: 'Parallel Structure & Modifiers',
-    titleId: 'Struktur Pararel & Modifier',
+    titleId: 'Struktur Paralel & Modifier',
     wrong: 'She enjoys reading essays, to solve quizzes, and tracking progress.',
     wrongNote: 'Mixed verb forms break parallelism in a three-item list.',
-    wrongNoteId: 'Bentuk kata kerja campuran merusak keseimbangan pararel dalam daftar tiga butir.',
+    wrongNoteId: 'Bentuk kata kerja campuran merusak keseimbangan paralel dalam daftar tiga butir.',
     right: 'She enjoys reading essays, solving quizzes, and tracking progress.',
     rightNote: 'Keep every list item in the same gerund (-ing) form.',
     rightNoteId: 'Jaga setiap butir daftar dalam bentuk gerund (-ing) yang sama.',
@@ -92,6 +93,12 @@ const SCORING_BANDS = [
   { range: '80 – 94.9', cefr: 'C1', toefl: '627 – 660', label: 'Advanced' },
   { range: '95 – 100', cefr: 'C2', toefl: '661 – 677', label: 'Proficient / Mastery' },
 ];
+
+const TRACK_CEFR_MAP: Record<TrackId, readonly string[]> = {
+  Beginner: ['A1', 'A2'],
+  Intermediate: ['B1', 'B2'],
+  Advanced: ['C1', 'C2'],
+};
 
 const TRACK_IDS: TrackId[] = ['Beginner', 'Intermediate', 'Advanced'];
 
@@ -111,21 +118,30 @@ export function LandingPage({ onStartFree, onLogin }: LandingPageProps) {
   const { copy, language } = useLanguage();
   const isIndonesian = language === 'id';
   const [previewTrack, setPreviewTrack] = useState<TrackId>('Intermediate');
+  const [previewChoice, setPreviewChoice] = useState<'wrong' | 'right' | null>(null);
   const [activeTrack, setActiveTrack] = useState<TrackId>('Beginner');
   const [activeSection, setActiveSection] = useState<CourseSection>('grammar');
 
   const preview =
     PREVIEW_SAMPLES.find((sample) => sample.track === previewTrack) ?? PREVIEW_SAMPLES[1];
 
+  const handleSelectPreviewTrack = (track: TrackId) => {
+    setPreviewTrack(track);
+    setPreviewChoice(null);
+  };
+
   const curriculumModules = (
     activeSection === 'grammar'
       ? GRAMMAR_CURRICULUM[activeTrack].modules
-      : SKILL_MODULES[activeSection]
+      : SKILL_MODULES[activeSection].filter((mod) =>
+          TRACK_CEFR_MAP[activeTrack].includes(mod.cefrLevel)
+        )
   ).map((mod) => localizeCatalogModule(mod, language));
 
   const everydayTitles = (modules: typeof SKILL_MODULES.reading) =>
     modules
       .filter((mod) => mod.title.startsWith('Everyday'))
+      .slice(0, 2)
       .map((mod) => localizeCatalogModule(mod, language).title);
 
   const sectionSamples: Record<CourseSection, string[]> = {
@@ -140,13 +156,13 @@ export function LandingPage({ onStartFree, onLogin }: LandingPageProps) {
 
   return (
     <div id="top" className="flex flex-col gap-10 pb-6 lg:gap-14">
-      <section className="grid grid-cols-1 items-start gap-6 pt-1 lg:grid-cols-12 lg:gap-8 lg:pt-2">
+      <section className="grid grid-cols-1 items-start gap-6 pt-2 lg:grid-cols-12 lg:gap-10 lg:pt-4">
         <div className="flex min-w-0 flex-col gap-5 lg:col-span-7">
-          <h1 className="max-w-[620px] text-[34px] font-bold leading-[1.08] tracking-tight text-text-primary sm:text-[42px]">
+          <h1 className="max-w-[700px] text-balance text-[34px] font-bold leading-[1.08] tracking-tight text-text-primary sm:text-[42px] lg:text-[48px]">
             {copy.landing.heroTitle}
           </h1>
 
-          <p className="max-w-[560px] text-[15px] leading-[1.65] text-text-secondary">
+          <p className="max-w-[620px] text-[15px] leading-[1.65] text-text-secondary sm:text-[16px]">
             {formatCopy(copy.landing.heroBody, { count: TOTAL_MODULES })}
           </p>
 
@@ -168,15 +184,15 @@ export function LandingPage({ onStartFree, onLogin }: LandingPageProps) {
             </ButtonLink>
           </div>
 
-          <div className="flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-border-subtle pt-4 text-xs text-text-secondary">
-            <span className="font-medium text-text-primary">
+          <div className="grid grid-cols-2 gap-y-2 border-t border-border-subtle pt-4 text-xs text-text-secondary sm:flex sm:flex-wrap sm:items-center sm:divide-x sm:divide-border-subtle">
+            <span className="font-medium text-text-primary sm:pr-4">
               {formatCopy(copy.landing.statModules, { count: TOTAL_MODULES })}
             </span>
-            <span className="font-medium text-text-primary">
+            <span className="font-medium text-text-primary sm:px-4">
               {formatCopy(copy.landing.statSections, { count: SECTION_ORDER.length })}
             </span>
-            <span className="font-medium text-text-primary">{copy.landing.statBand}</span>
-            <span className="font-medium text-text-primary">
+            <span className="font-medium text-text-primary sm:px-4">{copy.landing.statBand}</span>
+            <span className="font-medium text-text-primary sm:pl-4">
               {formatCopy(copy.landing.statQuiz, { count: 5 })}
             </span>
           </div>
@@ -188,7 +204,7 @@ export function LandingPage({ onStartFree, onLogin }: LandingPageProps) {
               <SegmentedControl
                 options={TRACK_IDS.map((track) => ({ value: track, label: copy.tracks[track] }))}
                 value={previewTrack}
-                onChange={setPreviewTrack}
+                onChange={handleSelectPreviewTrack}
                 ariaLabel={copy.landing.sampleTrackLabel}
                 size="compact"
               />
@@ -202,29 +218,72 @@ export function LandingPage({ onStartFree, onLogin }: LandingPageProps) {
               <h2 className="text-[17px] font-semibold leading-[1.35] text-text-primary">
                 {isIndonesian ? preview.titleId : preview.title}
               </h2>
+              <p className="text-xs text-text-secondary">
+                {previewChoice === 'right'
+                  ? copy.landing.sampleCorrectFeedback
+                  : previewChoice === 'wrong'
+                    ? copy.landing.sampleIncorrectFeedback
+                    : copy.landing.samplePrompt}
+              </p>
             </div>
           </div>
 
           <div className="flex flex-col gap-2.5">
-            <div className="flex items-start gap-2.5 rounded-[6px] border border-status-incorrect/30 bg-status-incorrect/10 p-3">
-              <XCircle className="mt-0.5 h-4 w-4 shrink-0 text-status-incorrect-text" aria-hidden="true" />
+            <button
+              type="button"
+              aria-pressed={previewChoice === 'wrong'}
+              onClick={() => setPreviewChoice('wrong')}
+              className={[
+                'flex min-h-[44px] w-full items-start gap-2.5 rounded-[6px] border p-3 text-left transition-colors',
+                previewChoice !== null
+                  ? 'border-status-incorrect/30 bg-status-incorrect/10'
+                  : 'border-border-control bg-glass-surface hover:border-text-primary hover:bg-glass-surface-hover',
+              ].join(' ')}
+            >
+              <XCircle
+                className={[
+                  'mt-0.5 h-4 w-4 shrink-0',
+                  previewChoice !== null ? 'text-status-incorrect-text' : 'text-text-secondary',
+                ].join(' ')}
+                aria-hidden="true"
+              />
               <div className="flex flex-col gap-0.5">
                 <span className="text-[13px] font-medium text-text-primary">{preview.wrong}</span>
-                <span className="text-xs leading-[1.45] text-text-secondary">
-                  {isIndonesian ? preview.wrongNoteId : preview.wrongNote}
-                </span>
+                {previewChoice !== null ? (
+                  <span className="text-xs leading-[1.45] text-text-secondary">
+                    {isIndonesian ? preview.wrongNoteId : preview.wrongNote}
+                  </span>
+                ) : null}
               </div>
-            </div>
+            </button>
 
-            <div className="flex items-start gap-2.5 rounded-[6px] border border-status-correct/30 bg-status-correct/10 p-3">
-              <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-status-correct" aria-hidden="true" />
+            <button
+              type="button"
+              aria-pressed={previewChoice === 'right'}
+              onClick={() => setPreviewChoice('right')}
+              className={[
+                'flex min-h-[44px] w-full items-start gap-2.5 rounded-[6px] border p-3 text-left transition-colors',
+                previewChoice !== null
+                  ? 'border-status-correct/30 bg-status-correct/10'
+                  : 'border-border-control bg-glass-surface hover:border-text-primary hover:bg-glass-surface-hover',
+              ].join(' ')}
+            >
+              <CheckCircle2
+                className={[
+                  'mt-0.5 h-4 w-4 shrink-0',
+                  previewChoice !== null ? 'text-status-correct' : 'text-text-secondary',
+                ].join(' ')}
+                aria-hidden="true"
+              />
               <div className="flex flex-col gap-0.5">
                 <span className="text-[13px] font-medium text-text-primary">{preview.right}</span>
-                <span className="text-xs leading-[1.45] text-text-secondary">
-                  {isIndonesian ? preview.rightNoteId : preview.rightNote}
-                </span>
+                {previewChoice !== null ? (
+                  <span className="text-xs leading-[1.45] text-text-secondary">
+                    {isIndonesian ? preview.rightNoteId : preview.rightNote}
+                  </span>
+                ) : null}
               </div>
-            </div>
+            </button>
           </div>
 
           <p className="text-xs leading-[1.45] text-text-secondary">
@@ -320,11 +379,7 @@ export function LandingPage({ onStartFree, onLogin }: LandingPageProps) {
       <section id="curriculum" className={`${SECTION_CLASS} flex flex-col gap-5`}>
         <SectionHeading
           title={formatCopy(copy.landing.curriculumTitle, { count: TOTAL_MODULES })}
-          description={
-            activeSection === 'grammar'
-              ? copy.sectionModuleDescriptions.grammar
-              : copy.sectionModuleDescriptions[activeSection]
-          }
+          description={copy.sectionModuleDescriptions[activeSection]}
           action={
             <div className="flex flex-col gap-2 lg:items-end">
               <SegmentedControl
@@ -337,25 +392,23 @@ export function LandingPage({ onStartFree, onLogin }: LandingPageProps) {
                 onChange={setActiveSection}
                 ariaLabel={copy.landing.curriculumFilterLabel}
               />
-              {activeSection === 'grammar' ? (
-                <SegmentedControl
-                  className="w-full lg:w-auto"
-                  options={TRACK_IDS.map((track) => ({
-                    value: track,
-                    label: `${copy.tracks[track]} · ${GRAMMAR_CURRICULUM[track].band}`,
-                  }))}
-                  value={activeTrack}
-                  onChange={setActiveTrack}
-                  ariaLabel={copy.landing.trackFilterLabel}
-                />
-              ) : null}
+              <SegmentedControl
+                className="w-full lg:w-auto"
+                options={TRACK_IDS.map((track) => ({
+                  value: track,
+                  label: `${copy.tracks[track]} · ${GRAMMAR_CURRICULUM[track].band}`,
+                }))}
+                value={activeTrack}
+                onChange={setActiveTrack}
+                ariaLabel={copy.landing.trackFilterLabel}
+              />
             </div>
           }
         />
 
         <div className="flex flex-wrap items-center justify-between gap-2">
           <span className="text-xs text-text-secondary">
-            {formatCopy(copy.landing.curriculumDescription, {})}
+            {copy.landing.curriculumDescription}
           </span>
           <Badge tone="neutral" mono>
             {formatCopy(copy.landing.moduleCount, { count: curriculumModules.length })}
@@ -364,13 +417,13 @@ export function LandingPage({ onStartFree, onLogin }: LandingPageProps) {
 
         <GlassCard noPadding className="overflow-hidden">
           <ul className="divide-y divide-border-subtle">
-            {curriculumModules.map((mod) => (
+            {curriculumModules.map((mod, index) => (
               <li
                 key={mod.num}
                 className="grid grid-cols-1 gap-1 px-4 py-3.5 transition-colors duration-150 hover:bg-glass-surface-hover sm:grid-cols-[32px_minmax(0,1fr)] sm:gap-4"
               >
-                <span className="font-mono text-xs font-semibold text-text-secondary">
-                  {mod.num}
+                <span className="font-mono text-xs font-semibold tabular-nums text-text-secondary">
+                  {String(index + 1).padStart(2, '0')}
                 </span>
                 <div className="flex flex-1 flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between sm:gap-4">
                   <span className="text-sm font-medium text-text-primary">{mod.title}</span>

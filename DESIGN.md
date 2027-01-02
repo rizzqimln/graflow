@@ -1,8 +1,8 @@
 # Design System Specification — Graflow
 
 **Project Name:** Graflow  
-**Document Version:** 2.0  
-**Status:** Active  
+**Document Version:** 2.1
+**Status:** Active
 **Target:** Responsive Web Application (Desktop-first compact layout, scaling down to `375px` mobile)
 
 > **Source of truth for code:** `src/index.css` (`@theme` tokens and component classes). This document explains those tokens and how to use them. If the two disagree, fix this document to match the code or change both in the same commit.
@@ -45,7 +45,7 @@ The palette follows a **60 / 30 / 10** visual hierarchy plus translucent card su
 | `--color-accent-action` | `bg-accent-action` | `#8CE329` | Primary CTA fill with `#1F2328` text (9.88:1 WCAG AA) |
 | `--color-accent-action-hover` | `bg-accent-action-hover` | `#7CCF1E` | Primary CTA hover with `#1F2328` text (8.13:1 WCAG AA) |
 
-**Blur dose cap:** `backdrop-filter: blur(12px)` appears on only two things: the sticky header (`bg-bg-main/85`) and the mobile menu drawer (`bg-bg-main/95`). Cards never stack blur.
+**Blur dose cap:** `backdrop-filter: blur(12px)` appears on the sticky header only. Cards and side panels use flat translucent or solid surfaces.
 
 ### Typography & Border Tokens
 
@@ -69,6 +69,8 @@ The palette follows a **60 / 30 / 10** visual hierarchy plus translucent card su
 | `--color-status-warning` | `text-status-warning` | `#92400E` | Streaks at risk, placement hints |
 
 Tones for `Badge` / `InlineAlert` use these values at low alpha: border at `/40`, fill at `/10` (accent chip: border `accent-text/30`, fill `accent-action/20`).
+
+Component variants use named `@theme` colors for inverse borders and hover fills, input surfaces, focus rings, study-grid lines, skeletons, the dialog scrim, and shadow colors. CSS shadow recipes are named `--shadow-card`, `--shadow-card-hover`, `--shadow-dialog`, and `--shadow-accent-action` in `:root`. Component classes reference these tokens instead of embedding color literals.
 
 ---
 
@@ -174,16 +176,19 @@ Pages compose these primitives. Do not write one-off buttons, chips, alerts, fil
 | `SectionHeading` | `SectionHeading.tsx` | Title (`h2` / `h3`), optional description, optional `eyebrow` (mono, accent text, short — not a duplicate of the title), optional action slot aligned right from `lg`. |
 
 ### Shell & Navigation (`src/components/layout/AppShell.tsx`)
-* **Widths:** `1120px` for guests (landing, auth), `1240px` for signed-in pages. `LessonPage` inner content caps at `1072px` with a `220px` sticky outline sidebar from `lg`.
-* **Sticky header:** `60px` tall, `bg-bg-main/85` with `backdrop-blur-[12px]`, bottom `border-border-subtle`. Holds the `G` monogram brand link, primary `nav` (Dashboard, Courses) from `md`, language switcher, and either auth actions or the compact rank badge and Logout.
+* **Widths:** `max-w-[1440px]` for both guest pages (landing, auth) and signed-in pages (dashboard, lesson) so the desktop canvas feels cohesive without oversized side margins. `LessonPage` inner content caps at `1072px` with a `232px` sticky outline sidebar from `lg`.
+* **Floating rounded header:** `56px` tall `.floating-nav-bar` (`14px` radius, `border-strong`, subtle elevation shadow, translucent `bg-bg-main` with `backdrop-filter: blur(12px)`) anchored at the top of the viewport for both guest and signed-in pages.
 * **Nav item states:** active item uses `bg-glass-accent`, `border-border-strong`, semibold text, and `aria-current` (`page` or `location` for hash links). Inactive uses `nav-link-quiet`.
-* **Mobile menu:** `IconButton` trigger (`Menu` / `X`) with `aria-expanded` and `aria-controls`. The drawer is translucent (`bg-bg-main/95` + blur), stacks full-width `44px` rows, and closes on `Escape` with focus returned to the trigger.
-* **Legal dialog:** native `<dialog>` (`legal-dialog` class) with blurred backdrop, `460px` max width, `8px` radius, Escape and backdrop-click close, focus returned to the trigger button.
+* **Signed-in rail:** sticky to the left below the floating header (`top-[80px]`, `h-fit`, `max-h-[calc(100dvh-96px)]`), rounded at `8px`, and flat. It holds its own expand/collapse toggle (`PanelLeftOpen` / `PanelLeftClose`) at the top (`aria-controls="desktop-nav"`). It starts collapsed at `76px` wide with labelled icons; expanding widens it to `232px` for visible Dashboard, Courses, language, rank, and Logout labels. The active destination keeps its border and accent fill in both widths.
+* **Mobile navigation:** a `Menu` button (`lg:hidden`) with a visible label, `aria-expanded`, and `aria-controls="mobile-nav"`. A native modal drawer enters from the left, uses a flat scrim, and closes on `Escape` with focus returned to the trigger. Rows are full-width and at least `44px` tall.
+* **Legal dialog:** native `<dialog>` (`legal-dialog` class) with a flat translucent scrim, `460px` max width, `8px` radius, Escape and backdrop-click close, focus returned to the trigger button.
 * **Footer:** tagline, estimated-score disclaimer, Privacy and Terms buttons that open the dialog.
 
 ### Surface Patterns
-* **Section icons:** Grammar, Reading, Vocabulary, and Writing share one icon each — `BookOpen`, `FileText`, `Languages`, `PenLine` — from `src/components/dashboard/sectionIcons.ts`. The landing section cards, dashboard section menu, course rows, and Next lesson panel all read this map. Icons are `lucide-react` at `strokeWidth={1.75}`; they are `aria-hidden` beside a visible label.
-* **Dashboard section menu:** five cards (All, Grammar, Reading, Vocabulary, Writing). Each shows the icon, label, and live module count. Selected card uses the active accent style.
+* **Section icons:** Grammar, Reading, Vocabulary, and Writing each use one icon (`BookOpen`, `FileText`, `Languages`, or `PenLine`) from `src/components/dashboard/sectionIcons.ts`. The landing section cards, dashboard section menu, course rows, and Next lesson panel all read this map. Graflow uses Lucide because its consistent, restrained stroke style suits the compact UI, while named React imports keep the icon set tree-shakeable. Icons use `strokeWidth={1.75}` and are `aria-hidden` beside a visible label.
+* **Dashboard curriculum structure:** mobile (`< 640px`) and tablet (`640px–1023px`) place **Next lesson** and **Daily tasks** first (side-by-side in 2 columns from `768px`), followed by **Estimated English rank**, **Study momentum**, **Course catalog**, and the optional **Question generator prototype** so DOM, visual, and keyboard tab order match natively. On desktop (`≥ 1024px`), the catalog sits in the wider left column (`minmax(0, 1.55fr)`) and the right tool rail (`minmax(320px, 0.95fr)`) stacks **Next lesson**, **Daily tasks**, **Estimated English rank**, **Study momentum**, and **Question generator prototype**. CEFR (`All levels` + A1–C2) and icon-led section filters (`All`, Grammar, Reading, Vocabulary, Writing) use orphan-free responsive grids with matching loading skeletons. The catalog opens on All levels, and each CEFR card pairs its code with a plain-language proficiency description.
+* **Study momentum (gamification):** `StudyProgressCard` displays real Level, total XP, progress bar to the next level, day streak, and a 6-milestone grid derived solely from saved `doing_courses` and `tasks_reminders` records (`src/lib/gamification.ts`). Earned/locked milestones pair Lucide icons (`strokeWidth={1.75}`) with visible `Earned` / `Locked · progress/target` labels (never color alone) and zero decorative emojis or looping pulse animations. `CourseRow` and `LessonPage` show the module's earned or maximum XP reward; `MiniQuiz` supports `1–4` / `Enter` keyboard shortcuts, shows a calm live answer streak (`2+ in a row`), and summarizes XP earned plus best streak on completion.
+* **Question generator prototype:** a disclosure in the right tool rail keeps the catalog in view until a learner opens it. Its searchable combobox filters loaded lessons by title, section, or CEFR level. Learners can draft multiple-choice or true/false items, edit the prompt, answers, explanation, and correct answer, then try the question. Arrow keys move through material results, Enter selects, and Escape closes the list. Drafts stay local to the session and do not change saved quizzes or call a question-generation service.
 * **Next lesson panel:** dark `#363636` panel with inverse text and accent mono eyebrow. It is the one dark surface on a page.
 * **Landing surfaces:** curriculum list and scoring table sit on `GlassCard`. The scoring table fits `375px` with no inner horizontal scroll: no fixed `min-w`, `px-1.5` cell padding on mobile, `whitespace-nowrap` on headers and numeric cells, wrapping profile labels.
 * **Course row:** section icon, title, plain metadata, status-only badge (accent tone for `In Progress`), best-score bar, compact action. No decorative progress fill.
@@ -233,8 +238,8 @@ Breakpoints are the Tailwind v4 defaults, chosen because the content breaks ther
 | :--- | :--- | :--- |
 | **Mobile** | `< 640px` | Single column. `px-4` page gutter. Header collapses to the menu trigger. Full-width buttons, `44px` minimum targets, `44px` controls with spacing between them. |
 | **Small tablet** | `640px – 767px` | Section cards go to 2 columns (`sm:grid-cols-2`), landing table keeps compact padding, buttons stop being full-width. Mobile menu still used. |
-| **Tablet** | `768px – 1023px` | Header nav and desktop actions appear (`md`). Course rows switch to the 3-track desktop row. Section menu becomes 3 columns (`sm:grid-cols-3`). Controls drop to `34px`. |
-| **Desktop** | `≥ 1024px` | Full 12-column grids: landing hero `7/5` split, dashboard `7/5` next-lesson and rank split, 5-column section menu, `220px` lesson outline sidebar, `1240px` authenticated shell. |
+| **Tablet** | `768px – 1023px` | Signed-in navigation uses the modal drawer. Course rows switch to the 3-track desktop row. Section menu becomes 3 columns (`sm:grid-cols-3`). Controls drop to `34px`. |
+| **Desktop** | `≥ 1024px` | Landing hero `7/5` split, dashboard catalog and tools in a `1.55fr / 0.95fr` grid, 5-column section menu, `220px` lesson outline sidebar, collapsible left navigation rail. |
 
 Rules that apply at every width:
 * No horizontal page scroll. Tables reflow or fit; long strings in flex rows get `min-w-0` on the text slot and `shrink-0` on sibling icons and buttons.
@@ -250,8 +255,8 @@ Rules that apply at every width:
 Component implementations are React primitives, not HTML sticker sheets:
 
 - **Primitives** → `src/components/ui/` — `Button`, `ButtonLink`, `IconButton`, `SegmentedControl`, `LanguageSwitcher`, `Badge`, `InlineAlert`, `Input`, `GlassCard`, `Skeleton`, `SkeletonCard`, `EmptyState`, `ProgressBar`, `RankBadge`, `SectionHeading`
-- **Shell** → `src/components/layout/AppShell.tsx` — header, nav, mobile drawer, language switcher, legal dialog, footer
-- **Dashboard parts** → `src/components/dashboard/` — `CourseRow`, `TaskWidget`, `sectionIcons.ts`
+- **Shell:** `src/components/layout/AppShell.tsx` contains the header, collapsible signed-in rail, native mobile drawer, language switcher, legal dialog, and footer.
+- **Dashboard parts:** `src/components/dashboard/` contains `CourseRow`, `QuestionGeneratorPrototype`, `StudyProgressCard`, `TaskWidget`, and `sectionIcons.ts`.
 - **Quiz** → `src/components/quiz/MiniQuiz.tsx`
 - **Tokens & classes** → `src/index.css` — `study-grid-bg`, `glass-card`, `glass-card-interactive`, `btn-glass-default`, `btn-glass-primary`, `btn-glass-active`, `btn-glass-inverse`, `nav-link-quiet`, `input-glass`, `input-glass-error`, `skeleton-shimmer`, `legal-dialog`
 - **Copy** → `src/lib/i18n.tsx` — English and Indonesian strings

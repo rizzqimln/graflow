@@ -18,7 +18,7 @@ function buttonClasses(variant: ButtonVariant, fullWidth: boolean, className: st
   return [
     'inline-flex items-center justify-center gap-2',
     'rounded-[6px] px-3.5 py-2',
-    'min-h-[44px] md:min-h-[34px]',
+    'min-h-[44px] lg:min-h-[34px]',
     'text-[13px] font-medium leading-[1.45]',
     'select-none',
     'disabled:opacity-45 disabled:cursor-not-allowed disabled:shadow-none',

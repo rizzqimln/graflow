@@ -1,18 +1,15 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { Session } from '@supabase/supabase-js';
 import { AppShell } from './components/layout/AppShell';
 import { InlineAlert } from './components/ui/InlineAlert';
 import { Skeleton, SkeletonCard } from './components/ui/Skeleton';
 import { localizeCourse } from './lib/courseTranslations';
-import { useLanguage } from './lib/i18n';
+import { useLanguage } from './lib/i18nContext';
 import { calculateProficiency, getCompletedTaskIdsForQuiz } from './lib/proficiency';
 import { parseRoute, routeToPath, type ParsedRoute } from './lib/router';
 import { SITE_URL } from './lib/site';
 import { isSupabaseConfigured, supabase, supabaseConfigError } from './lib/supabase';
-import { type AuthMode, AuthPage } from './pages/AuthPage';
-import { DashboardPage } from './pages/DashboardPage';
-import { LandingPage } from './pages/LandingPage';
-import { LessonPage } from './pages/LessonPage';
+import type { AuthMode } from './pages/AuthPage';
 import {
   completeDailyTasks,
   ensureDefaultDailyTasks,
@@ -25,6 +22,17 @@ import {
   updateReminderSettings,
 } from './services/supabaseData';
 import type { AppRoute, Course, DailyTask, DoingCourse, UserProfile } from './types/curriculum';
+
+const AuthPage = lazy(() => import('./pages/AuthPage').then((module) => ({ default: module.AuthPage })));
+const DashboardPage = lazy(() =>
+  import('./pages/DashboardPage').then((module) => ({ default: module.DashboardPage }))
+);
+const LandingPage = lazy(() =>
+  import('./pages/LandingPage').then((module) => ({ default: module.LandingPage }))
+);
+const LessonPage = lazy(() =>
+  import('./pages/LessonPage').then((module) => ({ default: module.LessonPage }))
+);
 
 
 function getMeta(attribute: 'name' | 'property', key: string): HTMLMetaElement {
@@ -542,50 +550,72 @@ export function App() {
         </div>
       ) : null}
 
-      {!isCheckingAuth && route === 'landing' ? (
-        <LandingPage onStartFree={() => openAuth('signup')} onLogin={() => openAuth('login')} />
-      ) : null}
+      {!isCheckingAuth ? (
+        <Suspense
+          fallback={
+            <div role="status" aria-label={copy.app.loadingPage} className="flex flex-col gap-4">
+              <Skeleton className="h-8 w-2/3" />
+              <Skeleton className="h-4 w-full" />
+              <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
+                <div className="flex flex-col gap-4 lg:col-span-7">
+                  <Skeleton className="h-40 w-full" radius="card" />
+                  <Skeleton className="h-32 w-full" radius="card" />
+                </div>
+                <div className="flex flex-col gap-4 lg:col-span-5">
+                  <Skeleton className="h-40 w-full" radius="card" />
+                  <Skeleton className="h-32 w-full" radius="card" />
+                </div>
+              </div>
+              <span className="sr-only">{copy.app.loadingPage}</span>
+            </div>
+          }
+        >
+          {route === 'landing' ? (
+            <LandingPage onStartFree={() => openAuth('signup')} onLogin={() => openAuth('login')} />
+          ) : null}
 
-      {!isCheckingAuth && route === 'auth' ? (
-        <AuthPage
-          initialMode={authMode}
-          hasSession={Boolean(session)}
-          onSuccess={handleAuthSuccess}
-          onBack={() => navigate('/')}
-        />
-      ) : null}
+          {route === 'auth' ? (
+            <AuthPage
+              initialMode={authMode}
+              hasSession={Boolean(session)}
+              onSuccess={handleAuthSuccess}
+              onBack={() => navigate('/')}
+            />
+          ) : null}
 
-      {!isCheckingAuth && route === 'dashboard' && session ? (
-        <DashboardPage
-          userName={displayName}
-          courses={localizedCourses}
-          progressByCourseId={progressByCourseId}
-          proficiency={proficiency}
-          tasks={tasks}
-          reminderEnabled={reminderEnabled}
-          reminderTime={reminderTime}
-          isLoading={isLoadingData}
-          errorMessage={dataError}
-          onRetry={() => void loadWorkspaceData(session, true)}
-          onOpenCourse={handleOpenCourse}
-          onToggleTask={handleToggleTask}
-          onToggleReminder={handleToggleReminder}
-          onChangeReminderTime={handleChangeReminderTime}
-        />
-      ) : null}
+          {route === 'dashboard' && session ? (
+            <DashboardPage
+              userName={displayName}
+              courses={localizedCourses}
+              progressByCourseId={progressByCourseId}
+              proficiency={proficiency}
+              tasks={tasks}
+              reminderEnabled={reminderEnabled}
+              reminderTime={reminderTime}
+              isLoading={isLoadingData}
+              errorMessage={dataError}
+              onRetry={() => void loadWorkspaceData(session, true)}
+              onOpenCourse={handleOpenCourse}
+              onToggleTask={handleToggleTask}
+              onToggleReminder={handleToggleReminder}
+              onChangeReminderTime={handleChangeReminderTime}
+            />
+          ) : null}
 
-      {!isCheckingAuth && route === 'lesson' && session && activeCourse ? (
-        <LessonPage
-          key={activeCourse.id}
-          course={activeCourse}
-          previousBestScore={progressByCourseId[activeCourse.id]?.best_quiz_score ?? null}
-          hasNextCourse={activeCourseIndex >= 0 && activeCourseIndex + 1 < courses.length}
-          errorMessage={dataError}
-          onDismissError={() => setDataError(null)}
-          onBackToDashboard={() => navigate('/dashboard')}
-          onQuizComplete={handleQuizComplete}
-          onNextCourse={handleNextCourse}
-        />
+          {route === 'lesson' && session && activeCourse ? (
+            <LessonPage
+              key={activeCourse.id}
+              course={activeCourse}
+              previousBestScore={progressByCourseId[activeCourse.id]?.best_quiz_score ?? null}
+              hasNextCourse={activeCourseIndex >= 0 && activeCourseIndex + 1 < courses.length}
+              errorMessage={dataError}
+              onDismissError={() => setDataError(null)}
+              onBackToDashboard={() => navigate('/dashboard')}
+              onQuizComplete={handleQuizComplete}
+              onNextCourse={handleNextCourse}
+            />
+          ) : null}
+        </Suspense>
       ) : null}
 
       {!isCheckingAuth && route === 'lesson' && session && !activeCourse && isLoadingData ? (

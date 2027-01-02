@@ -1,20 +1,11 @@
 import {
-  createContext,
   useCallback,
-  useContext,
   useEffect,
   useMemo,
   useState,
   type ReactNode,
 } from 'react';
-import {
-  formatCopy,
-  localizeProfileLabel,
-  localizeTaskDescription,
-  localizeTaskTitle,
-} from './i18nHelpers';
-
-export { formatCopy, localizeProfileLabel, localizeTaskDescription, localizeTaskTitle };
+import { LanguageContext } from './i18nContext';
 
 export type Language = 'en' | 'id';
 
@@ -46,6 +37,11 @@ const en = {
     logout: 'Log out',
     primary: 'Primary',
     mobile: 'Mobile',
+    menuTitle: 'Navigation',
+    workspace: 'Study workspace',
+    currentRank: 'Estimated rank: {cefr}, TOEFL {range}',
+    menuButton: 'Menu',
+    closeButton: 'Close',
     openMenu: 'Open navigation menu',
     closeMenu: 'Close navigation menu',
   },
@@ -132,6 +128,9 @@ const en = {
     sampleLesson: 'Sample lesson',
     sampleFooter:
       'Every module pairs direct examples with a 5-question recall quiz and instant explanations.',
+    samplePrompt: 'Tap the natural sentence to test your ear:',
+    sampleCorrectFeedback: 'Correct. Here is why it works:',
+    sampleIncorrectFeedback: 'Not quite. Compare the rule below:',
     whyTitle: 'Built for two common English learning gaps',
     whyDescription:
       'No paywalls, no rigid lecture videos, and no scattered worksheets to sort through.',
@@ -219,9 +218,14 @@ const en = {
     resending: 'Sending...',
     resendSent: 'Confirmation email sent again. Check your inbox.',
     resendError: 'Could not resend the confirmation email. Try again in a moment.',
+    invalidCredentials: 'That email and password do not match. Check them and try again.',
+    emailAlreadyRegistered:
+      'An account may already use this email. Try logging in or resetting your password.',
+    passwordRequirements: 'This password does not meet the current requirements. Try another password.',
+    tooManyRequests: 'There have been too many requests. Wait a little, then try again.',
     supabaseMissing:
       'Supabase is not configured. Copy .env.example to .env and add your VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY.',
-    authError: 'Unable to authenticate right now.',
+    authError: 'We could not complete that request. Try again in a moment.',
     authNote:
       'Sign-in is handled by Supabase Auth. Your lesson progress stays tied to your private account.',
     signingIn: 'Signing in',
@@ -240,7 +244,10 @@ const en = {
   dashboard: {
     welcome: 'Welcome back, {name}',
     subtitle: 'Continue building accuracy across {count} free English modules.',
+    subtitleOne: 'Continue building accuracy across 1 free English module.',
     subtitleEmpty: 'Continue building accuracy across the free English curriculum.',
+    spotlightTitle: 'Learning progress',
+    viewAllCatalog: 'Go to catalog',
     rankTitle: 'Estimated English rank',
     nextUp: 'Next lesson',
     nextUpInProgress: 'You already opened this module. Finish the mini quiz to record a score.',
@@ -255,6 +262,14 @@ const en = {
     profile: 'Profile',
     weightedScore: 'Weighted score',
     proficiencyLabel: 'Overall curriculum proficiency',
+    scoreExplanation:
+      'Your estimated CEFR and TOEFL ITP references use completed lessons’ best quiz scores, weighted by difficulty; next, focus on {section} at {level}, where you have the most unfinished lessons.',
+    scoreExplanationNoCourses:
+      'Your estimated CEFR and TOEFL ITP references use completed lessons’ best quiz scores, weighted by difficulty; reload the catalog to check which materials are available.',
+    scoreExplanationComplete:
+      'Your estimated CEFR and TOEFL ITP references use completed lessons’ best quiz scores, weighted by difficulty; all loaded lessons are complete.',
+    browseLevelLessons: 'View {level} lessons',
+    browseStudyFocus: 'Browse {section} at {level}',
     disclaimer:
       'Disclaimer: CEFR level and TOEFL ITP range are estimated references for self-learning, not official certifications.',
     loadingTasks: 'Loading daily tasks',
@@ -265,16 +280,79 @@ const en = {
     catalogCountOne: '1 module shown',
     catalogGroupCount: '{count} modules',
     catalogGroupCountOne: '1 module',
-    filterDifficulty: 'Filter courses by difficulty',
+    filterCefrLevel: 'Filter materials by CEFR level',
     filterSection: 'Filter courses by section',
+    levelFilterTitle: 'Choose a CEFR level',
+    sectionFilterTitle: 'Choose a section',
+    allLevels: 'All levels',
+    allLevelsDescription: 'A1–C2',
+    catalogSearchLabel: 'Search lessons',
+    catalogSearchPlaceholder: 'Search by title, description, or tag',
+    clearSearch: 'Clear search',
+    statusFilterLabel: 'Filter courses by status',
+    statusAll: 'All statuses',
+    filterChangedAnnouncement: 'Catalog filtered to {section} at {level}. {count} shown.',
+    levelDescriptions: {
+      A1: 'Beginner',
+      A2: 'Elementary',
+      B1: 'Intermediate',
+      B2: 'Upper intermediate',
+      C1: 'Advanced',
+      C2: 'Proficient',
+    },
+    levelCoverage: '{loaded} of {total} available',
+    levelProgress: '{completed} of {loaded} completed',
+    levelCatalogSummary: 'Choose a CEFR level and section. Scroll inside the list to browse lessons.',
+    catalogListLabel: 'Scrollable course list',
+    incompleteCurriculumNotice:
+      'Only {loaded} of {total} materials are available right now. Some lessons could not be loaded; choose Reload Courses to check again.',
+    emptyLevelTitle: 'No {level} materials are loaded yet',
+    emptyLevelDescription:
+      'The catalog has no {level} materials available right now. Choose another CEFR level to keep studying.',
+    emptyLevelSectionTitle: 'No {section} materials are loaded for {level}',
+    emptyLevelSectionDescription:
+      'There are no loaded {section} materials at {level} yet. Choose another section or switch CEFR levels to view available lessons.',
+    showAllLevels: 'Show all levels',
+    questionGeneratorTitle: 'Quick practice generator',
+    questionGeneratorDescription:
+      'Pick your preferences and generate a ready-to-answer practice set automatically from loaded lessons.',
+    questionGeneratorNote:
+      'Built from your loaded curriculum. Practice runs stay in this session and do not change saved lesson quiz scores.',
+    questionGeneratorLevel: 'CEFR level',
+    questionGeneratorSection: 'Section',
+    questionGeneratorCount: 'Questions',
+    questionGeneratorFormat: 'Format',
+    questionGeneratorMultipleChoice: 'Multiple choice',
+    questionGeneratorTrueFalse: 'True or false',
+    questionGeneratorMixed: 'Mixed',
+    questionGeneratorGenerate: 'Generate practice',
+    questionGeneratorRegenerate: 'New practice set',
+    questionGeneratorChooseMaterial: 'Set your preferences above, then choose Generate practice.',
+    questionGeneratorProgress: 'Question {current} of {total}',
+    questionGeneratorScoreSoFar: '{count} correct',
+    questionGeneratorTrueFalsePrompt: 'Does this sentence follow the lesson? {sentence}',
+    questionGeneratorTrue: 'True',
+    questionGeneratorFalse: 'False',
+    questionGeneratorNext: 'Next question',
+    questionGeneratorFinish: 'View score',
+    questionGeneratorSummaryTitle: 'Practice complete',
+    questionGeneratorSummaryBody: 'You answered {correct} of {total} questions correctly ({score}%).',
+    questionGeneratorRetry: 'Practice again',
+    questionGeneratorCorrect: 'Correct.',
+    questionGeneratorIncorrect: 'Not quite.',
+    questionGeneratorEmptyTitle: 'No matching questions available',
+    questionGeneratorEmptyDescription:
+      'No loaded lessons match this level and section yet. Reset preferences or pick another filter to generate practice.',
+    questionGeneratorReset: 'Reset preferences',
+    questionGeneratorLoading: 'Loading practice generator...',
     emptyNoCoursesTitle: 'No courses available yet',
     emptyNoCoursesDescription:
-      'Run supabase/schema.sql and supabase/seed.sql in your Supabase project to load the free English modules.',
+      'Your course materials are unavailable right now. Choose Reload Courses to check again.',
     emptySectionTitle: 'No {section} modules loaded yet',
     emptySectionDescription:
-      '{section} modules are not in the connected database yet. Run supabase/schema.sql and supabase/seed.sql in Supabase to load all {total} modules, or browse the {loaded} loaded modules.',
+      '{section} materials are not available at this level yet. Choose another section or CEFR level to keep studying.',
     missingSectionsNotice:
-      'Only {loaded} modules are loaded right now. Missing sections: {sections}. Run supabase/schema.sql and supabase/seed.sql in Supabase to load the full {total}-module curriculum.',
+      'Only {loaded} of {total} modules are available right now. Missing sections: {sections}. Choose Reload Courses to check again.',
     emptyFilterTitle: 'No courses match these filters',
     emptyFilterDescription:
       'Reset the section and level filters to view all free English modules.',
@@ -288,6 +366,8 @@ const en = {
     bestScore: 'Best quiz score',
     min: '{count} min',
     openedHint: 'Lesson opened. Finish the mini quiz to record a score.',
+    xpEarned: '+{xp} XP earned',
+    xpUpTo: 'Up to +{xp} XP',
     noScore: 'No quiz score recorded yet.',
     review: 'Review Lesson',
     continue: 'Continue Lesson',
@@ -301,6 +381,7 @@ const en = {
     outline: 'Lesson outline',
     outlineLabel: 'Lesson outline',
     startQuiz: 'Start Mini Quiz',
+    xpUpTo: 'Up to +{xp} XP',
     viewLabel: 'Lesson view',
     materialTab: '1. Lesson Material',
     quizTab: '2. Mini Quiz ({count})',
@@ -312,6 +393,14 @@ const en = {
     examplesLabel: 'Examples',
     readyTitle: 'Ready to check your understanding?',
     readyBody: 'Complete {count} quick recall questions to update your CEFR score.',
+    overviewHeading: 'What this lesson covers',
+    whyItMattersLabel: 'Why it matters',
+    howToStudyLabel: 'How to read and apply it',
+    watchOutLabel: 'What to check',
+    exerciseHeading: 'Practice exercise',
+    exerciseBody: 'Answer all {count} questions below after reading the material above. Instant feedback explains each answer.',
+    exerciseOutline: 'Exercise ({count})',
+    jumpToExercise: 'Jump to Exercise',
     disclaimer:
       'CEFR level and TOEFL ITP range are estimated references for self-learning, not official certifications.',
   },
@@ -341,11 +430,63 @@ const en = {
     notQuite: 'Not quite',
     nextQuestion: 'Next Question',
     viewSummary: 'View Score Summary',
+    comboLive: '{count} in a row',
+    bestCombo: 'Best answer streak: {count} in a row',
+    xpEarned: 'XP earned: +{xp} XP',
+    xpKept: 'Best XP already saved for this lesson.',
+  },
+  gamification: {
+    title: 'Study momentum',
+    levelLabel: 'Level {level}',
+    xpSummary: '{xp} XP total',
+    nextLevel: '{remaining} XP to Level {level}',
+    levelProgressAria: 'Progress toward next study level',
+    streakTitle: 'Day streak',
+    streakDaysOne: '{count} day',
+    streakDays: '{count} days',
+    studiedToday: 'Studied today',
+    streakHint: 'Finish 1 lesson or task today to extend your streak.',
+    bestStreak: 'Best streak: {count}d',
+    milestonesTitle: 'Milestones',
+    milestonesCount: '{earned}/{total} earned',
+    showAllMilestones: 'Show all {count} milestones',
+    showFewerMilestones: 'Show fewer milestones',
+    earned: 'Earned',
+    locked: 'Locked',
+    lockedProgress: 'Locked · {progress}/{target}',
+    loadingLabel: 'Loading study momentum',
+    note: 'XP, streaks, and milestones reflect your saved lessons and daily tasks.',
+    badges: {
+      'first-step': {
+        title: 'First step',
+        description: 'Complete 1 module.',
+      },
+      'sharp-recall': {
+        title: 'Sharp recall',
+        description: 'Score 80%+ on a mini quiz.',
+      },
+      'perfect-score': {
+        title: 'Perfect score',
+        description: 'Score 100% on a mini quiz.',
+      },
+      'daily-habit': {
+        title: 'Daily habit',
+        description: 'Finish all daily tasks.',
+      },
+      'streak-3': {
+        title: '3-day streak',
+        description: 'Study 3 days in a row.',
+      },
+      'balanced-learner': {
+        title: 'Balanced learner',
+        description: 'Finish 1 module per section.',
+      },
+    },
   },
   meta: {
-    landingTitle: 'Graflow: Free English Grammar Practice',
+    landingTitle: 'Graflow: Free English Lessons and Practice',
     landingDescription:
-      'Free English modules for grammar, reading, vocabulary, and writing from A1 to C2 with 5-question recall quizzes and an estimated CEFR and TOEFL ITP reference score.',
+      'Study 120 free English modules across grammar, reading, vocabulary, and writing from A1 to C2. Take five-question quizzes and track estimated CEFR and TOEFL ITP reference scores.',
     authTitle: 'Sign Up or Log In | Graflow',
     authDescription:
       'Create a free Graflow account to save English lesson progress, quiz scores, daily tasks, and your estimated reference rank.',
@@ -361,6 +502,7 @@ const en = {
     setupMissing:
       'Supabase environment variables are missing. Add VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY to .env and restart npm run dev.',
     loadingSession: 'Loading session',
+    loadingPage: 'Loading page',
     checkingSession: 'Checking session...',
     loadingLesson: 'Loading lesson',
     loadingLessonText: 'Loading lesson...',
@@ -403,6 +545,11 @@ const id: Copy = {
     logout: 'Keluar',
     primary: 'Utama',
     mobile: 'Seluler',
+    menuTitle: 'Navigasi',
+    workspace: 'Ruang belajar',
+    currentRank: 'Perkiraan level: {cefr}, TOEFL {range}',
+    menuButton: 'Menu',
+    closeButton: 'Tutup',
     openMenu: 'Buka menu navigasi',
     closeMenu: 'Tutup menu navigasi',
   },
@@ -489,6 +636,9 @@ const id: Copy = {
     sampleLesson: 'Contoh pelajaran',
     sampleFooter:
       'Setiap modul memadukan contoh langsung, kuis 5 pertanyaan, dan penjelasan instan.',
+    samplePrompt: 'Pilih kalimat yang alami untuk menguji insting Anda:',
+    sampleCorrectFeedback: 'Tepat. Ini alasannya:',
+    sampleIncorrectFeedback: 'Belum tepat. Bandingkan aturannya di bawah:',
     whyTitle: 'Dibuat untuk dua kebutuhan belajar bahasa Inggris',
     whyDescription:
       'Tanpa bayar, tanpa video kuliah kaku, dan tanpa lembar kerja yang berserakan.',
@@ -575,9 +725,14 @@ const id: Copy = {
     resending: 'Mengirim...',
     resendSent: 'Email konfirmasi sudah dikirim lagi. Cek kotak masuk Anda.',
     resendError: 'Tidak bisa mengirim ulang email konfirmasi. Coba lagi sebentar lagi.',
+    invalidCredentials: 'Email dan kata sandi tidak cocok. Periksa keduanya lalu coba lagi.',
+    emailAlreadyRegistered:
+      'Email ini mungkin sudah memiliki akun. Coba masuk atau atur ulang kata sandi Anda.',
+    passwordRequirements: 'Kata sandi belum memenuhi persyaratan. Coba gunakan kata sandi lain.',
+    tooManyRequests: 'Terlalu banyak permintaan. Tunggu sebentar, lalu coba lagi.',
     supabaseMissing:
       'Supabase belum dikonfigurasi. Salin .env.example ke .env, lalu isi VITE_SUPABASE_URL dan VITE_SUPABASE_ANON_KEY.',
-    authError: 'Tidak bisa melakukan autentikasi sekarang.',
+    authError: 'Permintaan belum dapat diselesaikan. Coba lagi sebentar.',
     authNote:
       'Proses masuk ditangani Supabase Auth. Progres pelajaran terikat ke akun privat Anda.',
     signingIn: 'Sedang masuk',
@@ -596,7 +751,10 @@ const id: Copy = {
   dashboard: {
     welcome: 'Selamat datang kembali, {name}',
     subtitle: 'Lanjutkan latihan lintas {count} modul bahasa Inggris gratis.',
+    subtitleOne: 'Lanjutkan latihan lintas 1 modul bahasa Inggris gratis.',
     subtitleEmpty: 'Lanjutkan latihan lintas kurikulum bahasa Inggris gratis.',
+    spotlightTitle: 'Progres belajar',
+    viewAllCatalog: 'Ke katalog',
     rankTitle: 'Perkiraan peringkat bahasa Inggris',
     nextUp: 'Pelajaran berikutnya',
     nextUpInProgress: 'Anda sudah membuka modul ini. Selesaikan kuis mini untuk mencatat skor.',
@@ -611,6 +769,14 @@ const id: Copy = {
     profile: 'Profil',
     weightedScore: 'Skor berbobot',
     proficiencyLabel: 'Kemampuan keseluruhan kurikulum',
+    scoreExplanation:
+      'Perkiraan CEFR dan TOEFL ITP Anda memakai skor kuis terbaik dari pelajaran yang selesai, dengan bobot sesuai tingkat kesulitan; selanjutnya, fokus pada bagian {section} level {level}, tempat Anda masih memiliki materi paling banyak untuk diselesaikan.',
+    scoreExplanationNoCourses:
+      'Perkiraan CEFR dan TOEFL ITP Anda memakai skor kuis terbaik dari pelajaran yang selesai, dengan bobot sesuai tingkat kesulitan; muat ulang katalog untuk memeriksa materi yang tersedia.',
+    scoreExplanationComplete:
+      'Perkiraan CEFR dan TOEFL ITP Anda memakai skor kuis terbaik dari pelajaran yang selesai, dengan bobot sesuai tingkat kesulitan; semua materi yang dimuat sudah selesai.',
+    browseLevelLessons: 'Lihat pelajaran level {level}',
+    browseStudyFocus: 'Lihat bagian {section} level {level}',
     disclaimer:
       'Penafian: Level CEFR dan rentang TOEFL ITP adalah perkiraan referensi untuk belajar mandiri, bukan sertifikasi resmi.',
     loadingTasks: 'Memuat tugas harian',
@@ -621,16 +787,79 @@ const id: Copy = {
     catalogCountOne: '1 modul ditampilkan',
     catalogGroupCount: '{count} modul',
     catalogGroupCountOne: '1 modul',
-    filterDifficulty: 'Filter pelajaran menurut level',
+    filterCefrLevel: 'Filter materi berdasarkan level CEFR',
     filterSection: 'Filter pelajaran menurut bagian',
+    levelFilterTitle: 'Pilih level CEFR',
+    sectionFilterTitle: 'Pilih bagian',
+    allLevels: 'Semua level',
+    allLevelsDescription: 'A1–C2',
+    catalogSearchLabel: 'Cari pelajaran',
+    catalogSearchPlaceholder: 'Cari judul, deskripsi, atau tag',
+    clearSearch: 'Hapus pencarian',
+    statusFilterLabel: 'Filter pelajaran menurut status',
+    statusAll: 'Semua status',
+    filterChangedAnnouncement: 'Katalog difilter ke bagian {section} level {level}. {count} ditampilkan.',
+    levelDescriptions: {
+      A1: 'Pemula',
+      A2: 'Dasar',
+      B1: 'Menengah',
+      B2: 'Menengah atas',
+      C1: 'Lanjutan',
+      C2: 'Mahir',
+    },
+    levelCoverage: '{loaded} dari {total} tersedia',
+    levelProgress: '{completed} dari {loaded} selesai',
+    levelCatalogSummary: 'Pilih level CEFR dan bagian. Gulir daftar di dalam kartu untuk melihat pelajaran.',
+    catalogListLabel: 'Daftar pelajaran yang dapat digulir',
+    incompleteCurriculumNotice:
+      'Saat ini hanya {loaded} dari {total} materi yang tersedia. Beberapa pelajaran tidak dapat dimuat; pilih Muat Ulang Pelajaran untuk memeriksa kembali.',
+    emptyLevelTitle: 'Materi {level} belum dimuat',
+    emptyLevelDescription:
+      'Materi level {level} belum tersedia saat ini. Pilih level CEFR lain untuk melanjutkan belajar.',
+    emptyLevelSectionTitle: 'Materi {section} belum dimuat untuk {level}',
+    emptyLevelSectionDescription:
+      'Belum ada materi {section} yang dimuat pada level {level}. Pilih bagian lain atau ganti level CEFR untuk melihat pelajaran yang tersedia.',
+    showAllLevels: 'Tampilkan semua level',
+    questionGeneratorTitle: 'Pembuat latihan otomatis',
+    questionGeneratorDescription:
+      'Pilih preferensi Anda untuk membuat paket latihan siap jawab secara otomatis dari materi yang dimuat.',
+    questionGeneratorNote:
+      'Dibuat dari kurikulum yang dimuat. Latihan ini hanya tersimpan selama sesi ini dan tidak mengubah skor kuis pelajaran.',
+    questionGeneratorLevel: 'Level CEFR',
+    questionGeneratorSection: 'Bagian',
+    questionGeneratorCount: 'Jumlah soal',
+    questionGeneratorFormat: 'Format',
+    questionGeneratorMultipleChoice: 'Pilihan ganda',
+    questionGeneratorTrueFalse: 'Benar atau salah',
+    questionGeneratorMixed: 'Campuran',
+    questionGeneratorGenerate: 'Buat latihan',
+    questionGeneratorRegenerate: 'Paket baru',
+    questionGeneratorChooseMaterial: 'Atur preferensi di atas, lalu pilih Buat latihan.',
+    questionGeneratorProgress: 'Pertanyaan {current} dari {total}',
+    questionGeneratorScoreSoFar: '{count} benar',
+    questionGeneratorTrueFalsePrompt: 'Apakah kalimat ini sesuai dengan materi? {sentence}',
+    questionGeneratorTrue: 'Benar',
+    questionGeneratorFalse: 'Salah',
+    questionGeneratorNext: 'Pertanyaan berikutnya',
+    questionGeneratorFinish: 'Lihat skor',
+    questionGeneratorSummaryTitle: 'Latihan selesai',
+    questionGeneratorSummaryBody: 'Anda menjawab benar {correct} dari {total} pertanyaan ({score}%).',
+    questionGeneratorRetry: 'Latih lagi',
+    questionGeneratorCorrect: 'Benar.',
+    questionGeneratorIncorrect: 'Belum tepat.',
+    questionGeneratorEmptyTitle: 'Belum ada soal yang cocok',
+    questionGeneratorEmptyDescription:
+      'Belum ada materi yang dimuat untuk level dan bagian ini. Reset preferensi atau pilih filter lain untuk membuat latihan.',
+    questionGeneratorReset: 'Reset preferensi',
+    questionGeneratorLoading: 'Memuat pembuat latihan...',
     emptyNoCoursesTitle: 'Belum ada pelajaran tersedia',
     emptyNoCoursesDescription:
-      'Jalankan supabase/schema.sql dan supabase/seed.sql di proyek Supabase untuk memuat modul bahasa Inggris gratis.',
+      'Materi pelajaran belum tersedia saat ini. Pilih Muat Ulang Pelajaran untuk memeriksa kembali.',
     emptySectionTitle: 'Belum ada modul {section} yang dimuat',
     emptySectionDescription:
-      'Modul {section} belum ada di database yang terhubung. Jalankan supabase/schema.sql dan supabase/seed.sql di Supabase untuk memuat semua {total} modul, atau lihat {loaded} modul yang sudah tersedia.',
+      'Materi {section} belum tersedia pada level ini. Pilih bagian atau level CEFR lain untuk melanjutkan belajar.',
     missingSectionsNotice:
-      'Saat ini hanya {loaded} modul yang dimuat. Bagian yang belum ada: {sections}. Jalankan supabase/schema.sql dan supabase/seed.sql di Supabase untuk memuat kurikulum lengkap {total} modul.',
+      'Saat ini hanya {loaded} dari {total} modul yang tersedia. Bagian yang belum dimuat: {sections}. Pilih Muat Ulang Pelajaran untuk memeriksa kembali.',
     emptyFilterTitle: 'Tidak ada pelajaran yang cocok',
     emptyFilterDescription:
       'Reset filter bagian dan level untuk melihat semua modul bahasa Inggris gratis.',
@@ -644,6 +873,8 @@ const id: Copy = {
     bestScore: 'Skor kuis terbaik',
     min: '{count} menit',
     openedHint: 'Pelajaran dibuka. Selesaikan kuis mini untuk mencatat skor.',
+    xpEarned: '+{xp} XP diraih',
+    xpUpTo: 'Hingga +{xp} XP',
     noScore: 'Belum ada skor kuis tercatat.',
     review: 'Ulangi Pelajaran',
     continue: 'Lanjutkan Pelajaran',
@@ -657,6 +888,7 @@ const id: Copy = {
     outline: 'Kerangka pelajaran',
     outlineLabel: 'Kerangka pelajaran',
     startQuiz: 'Mulai Kuis Mini',
+    xpUpTo: 'Hingga +{xp} XP',
     viewLabel: 'Tampilan pelajaran',
     materialTab: '1. Materi Pelajaran',
     quizTab: '2. Kuis Mini ({count})',
@@ -668,6 +900,14 @@ const id: Copy = {
     examplesLabel: 'Contoh',
     readyTitle: 'Siap menguji pemahaman Anda?',
     readyBody: 'Selesaikan {count} pertanyaan ingatan singkat untuk memperbarui skor CEFR.',
+    overviewHeading: 'Apa yang dibahas materi ini',
+    whyItMattersLabel: 'Mengapa penting',
+    howToStudyLabel: 'Cara membaca dan menerapkannya',
+    watchOutLabel: 'Hal yang perlu dicek',
+    exerciseHeading: 'Latihan pemahaman',
+    exerciseBody: 'Jawab semua {count} pertanyaan di bawah setelah membaca materi di atas. Umpan balik langsung akan menjelaskan tiap jawaban.',
+    exerciseOutline: 'Latihan ({count})',
+    jumpToExercise: 'Lompat ke Latihan',
     disclaimer:
       'Level CEFR dan rentang TOEFL ITP adalah perkiraan referensi untuk belajar mandiri, bukan sertifikasi resmi.',
   },
@@ -697,11 +937,63 @@ const id: Copy = {
     notQuite: 'Belum tepat',
     nextQuestion: 'Pertanyaan Berikutnya',
     viewSummary: 'Lihat Ringkasan Skor',
+    comboLive: '{count} beruntun',
+    bestCombo: 'Jawaban beruntun terbaik: {count}',
+    xpEarned: 'XP didapat: +{xp} XP',
+    xpKept: 'XP terbaik untuk pelajaran ini sudah tersimpan.',
+  },
+  gamification: {
+    title: 'Momentum belajar',
+    levelLabel: 'Level {level}',
+    xpSummary: 'Total {xp} XP',
+    nextLevel: '{remaining} XP menuju Level {level}',
+    levelProgressAria: 'Progres menuju level belajar berikutnya',
+    streakTitle: 'Hari beruntun',
+    streakDaysOne: '{count} hari',
+    streakDays: '{count} hari',
+    studiedToday: 'Sudah belajar hari ini',
+    streakHint: 'Selesaikan 1 modul atau tugas hari ini untuk menjaga rangkaian.',
+    bestStreak: 'Rekor terbaik: {count} hr',
+    milestonesTitle: 'Pencapaian',
+    milestonesCount: '{earned}/{total} diraih',
+    showAllMilestones: 'Tampilkan semua {count} pencapaian',
+    showFewerMilestones: 'Tampilkan lebih sedikit',
+    earned: 'Diraih',
+    locked: 'Terkunci',
+    lockedProgress: 'Terkunci · {progress}/{target}',
+    loadingLabel: 'Memuat momentum belajar',
+    note: 'XP, hari beruntun, dan pencapaian berasal dari modul serta tugas tersimpan Anda.',
+    badges: {
+      'first-step': {
+        title: 'Langkah pertama',
+        description: 'Selesaikan 1 modul.',
+      },
+      'sharp-recall': {
+        title: 'Ingatan tajam',
+        description: 'Raih 80%+ di kuis mini.',
+      },
+      'perfect-score': {
+        title: 'Skor sempurna',
+        description: 'Raih 100% di kuis mini.',
+      },
+      'daily-habit': {
+        title: 'Kebiasaan harian',
+        description: 'Selesaikan semua tugas harian.',
+      },
+      'streak-3': {
+        title: '3 hari beruntun',
+        description: 'Belajar 3 hari berturut-turut.',
+      },
+      'balanced-learner': {
+        title: 'Pembelajar seimbang',
+        description: 'Selesaikan 1 modul tiap bagian.',
+      },
+    },
   },
   meta: {
-    landingTitle: 'Graflow: Latihan Tata Bahasa Inggris Gratis',
+    landingTitle: 'Graflow: Pelajaran dan Latihan Bahasa Inggris Gratis',
     landingDescription:
-      'Modul bahasa Inggris gratis untuk tata bahasa, membaca, kosakata, dan menulis dari A1 sampai C2 dengan kuis 5 pertanyaan serta perkiraan skor CEFR dan TOEFL ITP.',
+      'Pelajari 120 modul bahasa Inggris gratis untuk tata bahasa, membaca, kosakata, dan menulis dari A1 sampai C2. Kerjakan kuis 5 pertanyaan dan pantau perkiraan referensi skor CEFR dan TOEFL ITP.',
     authTitle: 'Daftar atau Masuk | Graflow',
     authDescription:
       'Buat akun Graflow gratis untuk menyimpan progres pelajaran bahasa Inggris, skor kuis, tugas harian, dan perkiraan peringkat Anda.',
@@ -717,6 +1009,7 @@ const id: Copy = {
     setupMissing:
       'Variabel lingkungan Supabase belum ada. Tambahkan VITE_SUPABASE_URL dan VITE_SUPABASE_ANON_KEY ke .env lalu restart npm run dev.',
     loadingSession: 'Memuat sesi',
+    loadingPage: 'Memuat halaman',
     checkingSession: 'Memeriksa sesi...',
     loadingLesson: 'Memuat pelajaran',
     loadingLessonText: 'Memuat pelajaran...',
@@ -734,14 +1027,6 @@ const id: Copy = {
 const COPY: Record<Language, Copy> = { en, id };
 
 export type CopyType = Copy;
-
-interface LanguageContextValue {
-  language: Language;
-  setLanguage: (language: Language) => void;
-  copy: Copy;
-}
-
-const LanguageContext = createContext<LanguageContextValue | null>(null);
 
 function readStoredLanguage(): Language {
   try {
@@ -775,12 +1060,4 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
   );
 
   return <LanguageContext.Provider value={value}>{children}</LanguageContext.Provider>;
-}
-
-export function useLanguage(): LanguageContextValue {
-  const value = useContext(LanguageContext);
-  if (!value) {
-    throw new Error('useLanguage must be used inside LanguageProvider.');
-  }
-  return value;
 }

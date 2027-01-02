@@ -1,4 +1,4 @@
-import { useLanguage } from '../../lib/i18n';
+import { useLanguage } from '../../lib/i18nContext';
 
 export interface ProgressBarProps {
   value: number;

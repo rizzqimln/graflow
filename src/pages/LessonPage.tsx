@@ -1,12 +1,14 @@
-import { type MouseEvent, useState } from 'react';
-import { ArrowLeft, CheckCircle2, Clock, Play, XCircle } from 'lucide-react';
+import { type MouseEvent } from 'react';
+import { ArrowDown, ArrowLeft, BookOpen, CheckCircle2, Clock, Lightbulb, XCircle } from 'lucide-react';
 import { MiniQuiz } from '../components/quiz/MiniQuiz';
 import { Badge } from '../components/ui/Badge';
 import { Button } from '../components/ui/Button';
 import { GlassCard } from '../components/ui/GlassCard';
 import { InlineAlert } from '../components/ui/InlineAlert';
-import { SegmentedControl } from '../components/ui/SegmentedControl';
-import { formatCopy, useLanguage } from '../lib/i18n';
+import { calculateLessonXp } from '../lib/gamification';
+import { useLanguage } from '../lib/i18nContext';
+import { formatCopy } from '../lib/i18nHelpers';
+import { buildLessonGuide } from '../lib/lessonGuide';
 import type { Course, ProficiencyResult } from '../types/curriculum';
 
 export interface LessonPageProps {
@@ -25,10 +27,23 @@ export interface LessonPageProps {
   onNextCourse: () => void;
 }
 
-type LessonView = 'material' | 'quiz';
-
 function getScrollBehavior(): ScrollBehavior {
   return window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+}
+
+function isDuplicateText(a: string, b: string): boolean {
+  const normA = a.trim().toLowerCase().replace(/[^a-z0-9\s]/g, '');
+  const normB = b.trim().toLowerCase().replace(/[^a-z0-9\s]/g, '');
+  if (!normA || !normB) return false;
+  if (normA === normB) return true;
+  const wordsA = new Set(normA.split(/\s+/).filter((w) => w.length > 2));
+  const wordsB = new Set(normB.split(/\s+/).filter((w) => w.length > 2));
+  if (wordsA.size === 0 || wordsB.size === 0) return false;
+  let overlap = 0;
+  for (const word of wordsA) {
+    if (wordsB.has(word)) overlap += 1;
+  }
+  return overlap / Math.min(wordsA.size, wordsB.size) >= 0.7;
 }
 
 export function LessonPage({
@@ -41,8 +56,13 @@ export function LessonPage({
   onQuizComplete,
   onNextCourse,
 }: LessonPageProps) {
-  const { copy } = useLanguage();
-  const [view, setView] = useState<LessonView>('material');
+  const { copy, language } = useLanguage();
+  const maxXp = calculateLessonXp(100, course.difficulty_weight);
+  const guide = buildLessonGuide(course, language);
+
+  const scrollToId = (id: string) => {
+    document.getElementById(id)?.scrollIntoView({ behavior: getScrollBehavior() });
+  };
 
   const handleBackClick = (event: MouseEvent<HTMLAnchorElement>) => {
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) {
@@ -52,17 +72,12 @@ export function LessonPage({
     onBackToDashboard();
   };
 
-  const handleOutlineClick = (event: MouseEvent<HTMLAnchorElement>, index: number) => {
+  const handleOutlineClick = (event: MouseEvent<HTMLAnchorElement>, id: string) => {
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) {
       return;
     }
     event.preventDefault();
-    setView('material');
-    window.setTimeout(() => {
-      document
-        .getElementById(`lesson-section-${index + 1}`)
-        ?.scrollIntoView({ behavior: getScrollBehavior() });
-    }, 0);
+    scrollToId(id);
   };
 
   return (
@@ -101,6 +116,9 @@ export function LessonPage({
               <Clock className="h-3 w-3" aria-hidden="true" />
               {formatCopy(copy.lesson.minRead, { count: course.estimated_minutes })}
             </span>
+            <Badge tone="neutral" mono>
+              {formatCopy(copy.lesson.xpUpTo, { xp: maxXp })}
+            </Badge>
           </div>
         </div>
 
@@ -129,17 +147,27 @@ export function LessonPage({
         </div>
       </div>
 
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[220px_minmax(0,1fr)]">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[232px_minmax(0,1fr)]">
         <aside className="hidden lg:sticky lg:top-[84px] lg:flex lg:flex-col lg:self-start">
           <GlassCard className="flex flex-col gap-3">
             <h2 className="text-xs font-semibold text-text-secondary">{copy.lesson.outline}</h2>
             <nav aria-label={copy.lesson.outlineLabel}>
               <ol className="flex flex-col gap-2">
+                <li>
+                  <a
+                    href="#lesson-overview"
+                    onClick={(event) => handleOutlineClick(event, 'lesson-overview')}
+                    className="flex gap-2 rounded-[6px] py-0.5 text-[13px] leading-[1.4] text-text-secondary transition-colors hover:text-text-primary"
+                  >
+                    <BookOpen className="mt-0.5 h-3.5 w-3.5 shrink-0 text-accent-text" aria-hidden="true" />
+                    <span>{copy.lesson.overviewHeading}</span>
+                  </a>
+                </li>
                 {course.content_body.map((section, index) => (
                   <li key={section.heading}>
                     <a
                       href={`#lesson-section-${index + 1}`}
-                      onClick={(event) => handleOutlineClick(event, index)}
+                      onClick={(event) => handleOutlineClick(event, `lesson-section-${index + 1}`)}
                       className="flex gap-2 rounded-[6px] py-0.5 text-[13px] leading-[1.4] text-text-secondary transition-colors hover:text-text-primary"
                     >
                       <span className="font-mono text-xs text-accent-text">
@@ -149,107 +177,157 @@ export function LessonPage({
                     </a>
                   </li>
                 ))}
+                <li className="border-t border-border-subtle pt-2">
+                  <a
+                    href="#mini-quiz"
+                    onClick={(event) => handleOutlineClick(event, 'mini-quiz')}
+                    className="flex gap-2 rounded-[6px] py-0.5 text-[13px] font-medium leading-[1.4] text-text-primary transition-colors hover:text-accent-text"
+                  >
+                    <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-status-correct" aria-hidden="true" />
+                    <span>
+                      {formatCopy(copy.lesson.exerciseOutline, { count: course.quiz_data.length })}
+                    </span>
+                  </a>
+                </li>
               </ol>
             </nav>
             <Button
               variant="primary"
-              onClick={() => setView('quiz')}
+              onClick={() => scrollToId('mini-quiz')}
               className="mt-1 w-full"
             >
-              {copy.lesson.startQuiz}
+              <ArrowDown className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>{copy.lesson.jumpToExercise}</span>
             </Button>
           </GlassCard>
         </aside>
 
-        <div className="flex min-w-0 flex-col gap-4 lg:max-w-[820px]">
-          <div id="lesson-view" className="scroll-mt-24">
-            <SegmentedControl
-              options={[
-                { value: 'material', label: copy.lesson.materialTab },
-                {
-                  value: 'quiz',
-                  label: formatCopy(copy.lesson.quizTab, { count: course.quiz_data.length }),
-                },
-              ]}
-              value={view}
-              onChange={setView}
-              ariaLabel={copy.lesson.viewLabel}
-            />
-          </div>
+        <div className="flex min-w-0 flex-col gap-5 lg:max-w-[820px]">
+          <GlassCard id="lesson-overview" className="scroll-mt-24 flex flex-col gap-3.5">
+            <div className="flex items-center gap-2">
+              <BookOpen className="h-4 w-4 shrink-0 text-accent-text" strokeWidth={1.75} aria-hidden="true" />
+              <h2 className="text-lg font-semibold leading-[1.3] text-text-primary">
+                {copy.lesson.overviewHeading}
+              </h2>
+            </div>
 
-          {view === 'material' ? (
-            <div className="flex flex-col gap-4">
-              {course.content_body.map((section, index) => (
-                <GlassCard
-                  key={section.heading}
-                  id={`lesson-section-${index + 1}`}
-                  className="scroll-mt-24 flex flex-col gap-3.5"
-                >
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <h2 className="text-xl font-semibold leading-[1.3] text-text-primary">
-                      {section.heading}
-                    </h2>
-                    <Badge tone="accent" mono>
-                      {section.tag}
-                    </Badge>
+            <p className="text-sm leading-[1.65] text-text-secondary">{guide.whatYouLearn}</p>
+
+            <div className="grid grid-cols-1 gap-3 border-t border-border-subtle pt-3 sm:grid-cols-2">
+              <div className="flex flex-col gap-1">
+                <span className="text-xs font-semibold text-accent-text">
+                  {copy.lesson.whyItMattersLabel}
+                </span>
+                <p className="text-[13px] leading-[1.55] text-text-primary">{guide.whyItMatters}</p>
+              </div>
+              <div className="flex flex-col gap-1">
+                <span className="text-xs font-semibold text-accent-text">
+                  {copy.lesson.watchOutLabel}
+                </span>
+                <p className="text-[13px] leading-[1.55] text-text-primary">{guide.mistakeHint}</p>
+              </div>
+            </div>
+          </GlassCard>
+
+          {course.content_body.map((section, index) => {
+            const uniqueKeyPoints = (section.keyPoints ?? []).filter(
+              (point) => !guide.needsExpandedExplanation || !isDuplicateText(point, section.body)
+            );
+            const showHowToSteps = guide.needsExpandedExplanation && index === 0;
+
+            return (
+              <GlassCard
+                key={section.heading}
+                id={`lesson-section-${index + 1}`}
+                className="scroll-mt-24 flex flex-col gap-4"
+              >
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <h2 className="text-xl font-semibold leading-[1.3] text-text-primary">
+                    {section.heading}
+                  </h2>
+                  <Badge tone="accent" mono>
+                    {section.tag}
+                  </Badge>
+                </div>
+
+                <p className="text-sm leading-[1.65] text-text-primary">{section.body}</p>
+
+                {showHowToSteps ? (
+                  <div className="flex flex-col gap-2 rounded-[6px] border border-border-subtle bg-bg-main/70 p-3.5">
+                    <span className="flex items-center gap-1.5 text-xs font-semibold text-accent-text">
+                      <Lightbulb className="h-3.5 w-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                      <span>{copy.lesson.howToStudyLabel}</span>
+                    </span>
+                    <ol className="flex flex-col gap-2 pl-5 text-[13px] leading-[1.55] text-text-secondary list-decimal">
+                      {guide.steps.map((step) => (
+                        <li key={step} className="pl-1 text-text-primary">
+                          {step}
+                        </li>
+                      ))}
+                    </ol>
                   </div>
+                ) : null}
 
-                  <p className="text-sm leading-[1.65] text-text-secondary">{section.body}</p>
+                {section.passage ? (
+                  <div className="flex flex-col gap-1.5 rounded-[6px] bg-bg-main/80 p-3.5">
+                    <span className="font-mono text-xs font-semibold text-accent-text">
+                      {copy.lesson.passageLabel}
+                    </span>
+                    <p className="text-sm leading-[1.65] text-text-primary">{section.passage}</p>
+                  </div>
+                ) : null}
 
-                  {section.passage ? (
-                    <div className="flex flex-col gap-1.5 rounded-[6px] border border-border-subtle bg-glass-surface p-3.5">
-                      <span className="font-mono text-xs font-semibold text-accent-text">
-                        {copy.lesson.passageLabel}
-                      </span>
-                      <p className="text-sm leading-[1.65] text-text-primary">{section.passage}</p>
-                    </div>
-                  ) : null}
+                {uniqueKeyPoints.length > 0 ? (
+                  <div className="flex flex-col gap-2">
+                    <span className="font-mono text-xs font-semibold text-accent-text">
+                      {copy.lesson.keyPointsLabel}
+                    </span>
+                    <ul className="flex flex-col gap-1.5">
+                      {uniqueKeyPoints.map((point) => (
+                        <li key={point} className="flex items-start gap-2 text-sm text-text-primary">
+                          <CheckCircle2
+                            className="mt-0.5 h-4 w-4 shrink-0 text-status-correct"
+                            aria-hidden="true"
+                          />
+                          <span>{point}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                ) : null}
 
-                  {section.keyPoints && section.keyPoints.length > 0 ? (
-                    <div className="flex flex-col gap-2">
-                      <span className="font-mono text-xs font-semibold text-accent-text">
-                        {copy.lesson.keyPointsLabel}
-                      </span>
-                      <ul className="flex flex-col gap-1.5">
-                        {section.keyPoints.map((point) => (
-                          <li key={point} className="flex items-start gap-2 text-sm text-text-primary">
-                            <CheckCircle2
-                              className="mt-0.5 h-4 w-4 shrink-0 text-status-correct"
-                              aria-hidden="true"
-                            />
-                            <span>{point}</span>
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                  ) : null}
+                {section.vocabulary && section.vocabulary.length > 0 ? (
+                  <div className="flex flex-col gap-2">
+                    <span className="font-mono text-xs font-semibold text-accent-text">
+                      {copy.lesson.vocabularyLabel}
+                    </span>
+                    <dl className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                      {section.vocabulary.map((item) => (
+                        <div
+                          key={item.term}
+                          className="flex flex-col gap-0.5 rounded-[6px] border border-border-subtle bg-glass-surface p-3"
+                        >
+                          <dt className="font-mono text-[13px] font-semibold text-text-primary">
+                            {item.term}
+                          </dt>
+                          <dd className="text-[13px] leading-[1.45] text-text-secondary">
+                            {item.meaning}
+                          </dd>
+                        </div>
+                      ))}
+                    </dl>
+                  </div>
+                ) : null}
 
-                  {section.vocabulary && section.vocabulary.length > 0 ? (
-                    <div className="flex flex-col gap-2">
-                      <span className="font-mono text-xs font-semibold text-accent-text">
-                        {copy.lesson.vocabularyLabel}
-                      </span>
-                      <dl className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                        {section.vocabulary.map((item) => (
-                          <div
-                            key={item.term}
-                            className="flex flex-col gap-0.5 rounded-[6px] border border-border-subtle bg-glass-surface p-3"
-                          >
-                            <dt className="font-mono text-[13px] font-semibold text-text-primary">
-                              {item.term}
-                            </dt>
-                            <dd className="text-[13px] leading-[1.45] text-text-secondary">
-                              {item.meaning}
-                            </dd>
-                          </div>
-                        ))}
-                      </dl>
-                    </div>
-                  ) : null}
-
-                  {section.examples && section.examples.length > 0 ? (
-                    <div className="flex flex-col gap-3">
-                      {section.examples.map((example, idx) => (
+                {section.examples && section.examples.length > 0 ? (
+                  <div className="flex flex-col gap-3">
+                    <span className="font-mono text-xs font-semibold text-accent-text">
+                      {copy.lesson.examplesLabel}
+                    </span>
+                    {section.examples.map((example, idx) => {
+                      const noteDuplicatesBody =
+                        guide.needsExpandedExplanation && isDuplicateText(example.note, section.body);
+                      return (
                         <div
                           key={example.correct}
                           className={`grid grid-cols-1 gap-2 md:grid-cols-2 ${
@@ -280,49 +358,42 @@ export function LessonPage({
                             </div>
                           </div>
 
-                          <p className="text-xs leading-[1.45] text-text-secondary md:col-span-2">
-                            {example.note}
-                          </p>
+                          {!noteDuplicatesBody && example.note ? (
+                            <p className="text-xs leading-[1.45] text-text-secondary md:col-span-2">
+                              {example.note}
+                            </p>
+                          ) : null}
                         </div>
-                      ))}
-                    </div>
-                  ) : null}
-                </GlassCard>
-              ))}
-
-              <GlassCard className="flex flex-col items-start justify-between gap-3 border-accent-text/30 sm:flex-row sm:items-center">
-                <div className="flex flex-col gap-0.5">
-                  <h2 className="text-base font-semibold text-text-primary">
-                    {copy.lesson.readyTitle}
-                  </h2>
-                  <p className="text-[13px] text-text-secondary">
-                    {formatCopy(copy.lesson.readyBody, { count: course.quiz_data.length })}
-                  </p>
-                </div>
-                <Button
-                  variant="primary"
-                  onClick={() => setView('quiz')}
-                  className="w-full shrink-0 sm:w-auto"
-                >
-                  <Play className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>{copy.lesson.startQuiz}</span>
-                </Button>
+                      );
+                    })}
+                  </div>
+                ) : null}
               </GlassCard>
+            );
+          })}
 
-              <p className="text-xs leading-[1.45] text-text-secondary">{copy.lesson.disclaimer}</p>
+          <section id="mini-quiz" aria-labelledby="exercise-heading" className="scroll-mt-24 flex flex-col gap-3 border-t border-border-subtle pt-6">
+            <div className="flex flex-col gap-1">
+              <h2 id="exercise-heading" className="text-xl font-semibold leading-[1.3] text-text-primary">
+                {copy.lesson.exerciseHeading}
+              </h2>
+              <p className="text-[13px] leading-[1.55] text-text-secondary">
+                {formatCopy(copy.lesson.exerciseBody, { count: course.quiz_data.length })}
+              </p>
             </div>
-          ) : (
-            <div id="mini-quiz" className="scroll-mt-24">
-              <MiniQuiz
-                courseId={course.id}
-                questions={course.quiz_data}
-                hasNextCourse={hasNextCourse}
-                onComplete={(score) => onQuizComplete(course.id, score)}
-                onBackToDashboard={onBackToDashboard}
-                onNextCourse={onNextCourse}
-              />
-            </div>
-          )}
+
+            <MiniQuiz
+              courseId={course.id}
+              questions={course.quiz_data}
+              hasNextCourse={hasNextCourse}
+              difficultyWeight={course.difficulty_weight}
+              onComplete={(score) => onQuizComplete(course.id, score)}
+              onBackToDashboard={onBackToDashboard}
+              onNextCourse={onNextCourse}
+            />
+          </section>
+
+          <p className="text-xs leading-[1.45] text-text-secondary">{copy.lesson.disclaimer}</p>
         </div>
       </div>
     </div>
